@@ -1,0 +1,132 @@
+{
+  "split": "test",
+  "num_records": 225,
+  "tuned_threshold": 0.5,
+  "systems": {
+    "rule_parser": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.4311,
+      "record_em_ci95": [
+        0.3867,
+        0.48
+      ],
+      "line_item_f1": 0.8326,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 9e-06,
+      "total_cost_usd": 0.002108,
+      "latency_p95_ms": 0.813,
+      "is_mock_pool": false
+    },
+    "mock_small_base": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.2,
+      "record_em_ci95": [
+        0.16,
+        0.24
+      ],
+      "line_item_f1": 0.4222,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 4e-06,
+      "total_cost_usd": 0.000914,
+      "latency_p95_ms": 0.599,
+      "is_mock_pool": true
+    },
+    "mock_teacher": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.2,
+      "record_em_ci95": [
+        0.16,
+        0.24
+      ],
+      "line_item_f1": 0.4222,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 0.000115,
+      "total_cost_usd": 0.025879,
+      "latency_p95_ms": 0.902,
+      "is_mock_pool": true
+    },
+    "heuristic_router": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.2044,
+      "record_em_ci95": [
+        0.1733,
+        0.24
+      ],
+      "line_item_f1": 0.4222,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 4e-06,
+      "total_cost_usd": 0.000919,
+      "latency_p95_ms": 1.508,
+      "is_mock_pool": true
+    },
+    "learned_router": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.6311,
+      "record_em_ci95": [
+        0.5467,
+        0.72
+      ],
+      "line_item_f1": 0.6578,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 6e-06,
+      "total_cost_usd": 0.00139,
+      "latency_p95_ms": 1.525,
+      "is_mock_pool": true
+    }
+  },
+  "ablations": {
+    "ablation_without_router": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.2,
+      "record_em_ci95": [
+        0.16,
+        0.24
+      ],
+      "line_item_f1": 0.4222,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 4e-06,
+      "total_cost_usd": 0.000914,
+      "latency_p95_ms": 0.599,
+      "is_mock_pool": true
+    },
+    "ablation_without_validator": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.6311,
+      "record_em_ci95": [
+        0.5467,
+        0.72
+      ],
+      "line_item_f1": 0.6578,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 6e-06,
+      "total_cost_usd": 0.001397,
+      "latency_p95_ms": 2.419,
+      "is_mock_pool": true
+    },
+    "ablation_without_specialized_model": {
+      "schema_validity": 1.0,
+      "record_exact_match": 0.2,
+      "record_em_ci95": [
+        0.16,
+        0.24
+      ],
+      "line_item_f1": 0.4222,
+      "numeric_consistency_rate": 1.0,
+      "abstention_rate": 0.0,
+      "mean_cost_usd": 4e-06,
+      "total_cost_usd": 0.000914,
+      "latency_p95_ms": 0.864,
+      "is_mock_pool": true
+    }
+  },
+  "limitations": [
+    "CPU-only environment: base and teacher LLM slots use deterministic mock adapters; specialized slot uses RuleParserAdapter; GPU QLoRA weights not trained locally."
+  ]
+}

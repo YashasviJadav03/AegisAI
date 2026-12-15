@@ -167,3 +167,30 @@
 ### Limitations
 - GPU quantization/precision benchmarks (BF16/FP16 vs AWQ on vLLM) require Linux CUDA hardware; CPU-only CI benchmarks `rule_parser_cpu` and `mock_small_cpu` across concurrency levels 1, 4, 8, and 16.
 
+## Phase 7 - Final Experiment and Deployment
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/final_experiment.py`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Frozen `test` split (`225` records) comparison saved to `reports/final_test_report.{json,md}` and `reports/final_pareto.svg`:
+  - `learned_router`: `record_exact_match=0.6311` (95% CI `[0.5467, 0.7200]`), `mean_cost_usd=0.000006`, `p95=1.525` ms
+  - `rule_parser`: `record_exact_match=0.4311` (`[0.3867, 0.4800]`), `mean_cost_usd=0.000009`, `p95=0.813` ms
+  - `heuristic_router`: `record_exact_match=0.2044` (`[0.1733, 0.2400]`), `mean_cost_usd=0.000004`
+  - `mock_small_base`: `record_exact_match=0.2000` (`[0.1600, 0.2400]`), `mean_cost_usd=0.000004`
+  - `mock_teacher`: `record_exact_match=0.2000` (`[0.1600, 0.2400]`), `mean_cost_usd=0.000115`
+  - Ablations: without router (`0.2000`), without validator (`0.6311`), without specialized model (`0.2000`).
+- `pytest -q`: 34 passed (unit, integration, security, E2E).
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `scripts/final_experiment.py`, `reports/{final_test_report.json,final_test_report.md,final_pareto.svg}`
+- `infra/{Dockerfile.api,Dockerfile.ui,nginx.conf,compose.yaml}`
+- `tests/e2e/test_e2e_pipeline.py`
+- `README.md`, `docs/progress.md`
+
+### Limitations
+- CPU-only environment: base and teacher LLM slots used deterministic mock adapters and specialized slot used `RuleParserAdapter`; real GPU QLoRA weights, vLLM serving, and demo video recording require a CUDA GPU host.
+
