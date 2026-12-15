@@ -1,16 +1,20 @@
 {
-    "rewrites": [
-        {
-            "source": "/v1/:path*",
-            "destination": "https://aegisai-api-1ih3.onrender.com/v1/:path*"
-        },
-        {
-            "source": "/healthz",
-            "destination": "https://aegisai-api-1ih3.onrender.com/healthz"
-        },
-        {
-            "source": "/readyz",
-            "destination": "https://aegisai-api-1ih3.onrender.com/readyz"
-        }
-    ]
+  "rewrites": [
+    {
+      "source": "/v1/:path*",
+      "destination": "https://aegisai-api-1ih3.onrender.com/v1/:path*"
+    },
+    {
+      "source": "/healthz",
+      "destination": "https://aegisai-api-1ih3.onrender.com/healthz"
+    },
+    {
+      "source": "/readyz",
+      "destination": "https://aegisai-api-1ih3.onrender.com/readyz"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

@@ -299,6 +299,8 @@ def create_app(
             "registry_promotion.json",
             "train_status.json",
             "teacher_audit_train.json",
+            "final_test_report.json",
+            "benchmark_results.json",
         ):
             p = reports_dir / name
             if p.exists():
