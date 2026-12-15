@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import uuid
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,8 @@ from aegis.models.mock import MockModelAdapter
 from aegis.models.rule_parser import RuleParserAdapter
 from aegis.routing.policy import CandidateModelSpec
 from aegis.routing.policy import RoutingPolicy as EngineRoutingPolicy
+from aegis.security.rate_limiter import SlidingWindowRateLimiter
+from aegis.security.redaction import RedactingLogFilter
 from aegis.serving.orchestrator import ConcurrencyLimitError, InferenceOrchestrator
 from aegis.serving.persistence import DatabaseStore
 
@@ -72,14 +75,20 @@ def create_app(
     store: DatabaseStore | None = None,
     reports_dir: Path = Path("reports"),
     data_dir: Path = Path("data/processed"),
+    rate_limit_per_min: int = 120,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or AppSettings()
+    logger = logging.getLogger("aegis.api")
+    if not any(isinstance(f, RedactingLogFilter) for f in logger.filters):
+        logger.addFilter(RedactingLogFilter())
+
     orch = orchestrator or InferenceOrchestrator(
         candidates=_build_candidates(cfg),
         max_concurrency=cfg.max_concurrency,
     )
     db = store or DatabaseStore(cfg.database_url)
+    limiter = SlidingWindowRateLimiter(max_requests=rate_limit_per_min, window_seconds=60.0)
 
     application = FastAPI(
         title="AegisAI",
@@ -117,6 +126,11 @@ def create_app(
         x_api_key: str | None = Header(default=None),
     ) -> ExtractResponse:
         _check_auth(x_api_key)
+        if not limiter.allow(payload.tenant_id):
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Tenant rate limit exceeded",
+            )
         if len(payload.text) > cfg.max_input_chars:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -237,6 +251,7 @@ def create_app(
     def get_request_trace(
         request_id: str,
         x_api_key: str | None = Header(default=None),
+        x_tenant_id: str | None = Header(default=None),
     ) -> dict[str, Any]:
         _check_auth(x_api_key)
         trace = db.get_request_trace(request_id)
@@ -244,6 +259,11 @@ def create_app(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Request {request_id} not found",
+            )
+        if x_tenant_id is not None and trace["tenant_id"] != x_tenant_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Cross-tenant request trace access denied",
             )
         return trace
 

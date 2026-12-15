@@ -143,3 +143,27 @@
 ### Limitations
 - Live vLLM GPU server is not running in this CPU-only Windows environment; `VLLMAdapter` is implemented and tested against mock/rule-parser orchestration, with SQLite used for local/CI persistence alongside PostgreSQL support.
 
+## Phase 6 - Optimization and Security
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/benchmark.py --limit 30`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Concurrency benchmark (`30` val records, concurrency `1, 4, 8, 16`) saved to `reports/benchmark_results.{json,md}`:
+  - `rule_parser_cpu` (c=1..16): `1058.95–1556.71` req/s, `0.679–1.0` ms p95, `schema_validity=1.0`, `record_exact_match=0.5`, `is_mock=False`.
+  - `mock_small_cpu` (c=1..16): `1509.52–2248.84` req/s, `0.433–0.652` ms p95, `schema_validity=1.0`, `record_exact_match=0.2333`, `is_mock=True`.
+- `pytest -q`: 33 passed (log/payload redaction, prompt-injection challenge detection & untrusted framing, API key auth `401`, oversized input `422`, rate limit `429`, cross-tenant `403`, corrupted output regression).
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/security/{redaction,rate_limiter,injection}.py`
+- `src/aegis/serving/benchmark.py`, `scripts/benchmark.py`
+- `src/aegis/api/app.py`, `.gitignore`
+- `reports/benchmark_results.{json,md}`
+- `tests/unit/test_security_and_benchmark.py`
+
+### Limitations
+- GPU quantization/precision benchmarks (BF16/FP16 vs AWQ on vLLM) require Linux CUDA hardware; CPU-only CI benchmarks `rule_parser_cpu` and `mock_small_cpu` across concurrency levels 1, 4, 8, and 16.
+
