@@ -52,6 +52,29 @@
 ### Limitations
 - Base Transformers zero-shot/few-shot evaluation requires installing `[cpu-llm]` or `[gpu]` and downloading weights; CPU-only CI runs `rule_parser` and `mock_small` baselines.
 
+## Phase 2 - Fine-tuning Pipeline
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/train_qlora.py --smoke-test`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Teacher audit (train only): `accepted=306/1395 (rate=0.2194)` using `MockModelAdapter` against deterministic ground truth.
+- QLoRA training outcome: `training_ready_no_gpu` (MLflow run logged to local `./mlruns`, no CUDA GPU present).
+- `pytest -q`: 17 passed (including assistant-only masking `-100` verification, truncation guard, teacher audit, and MLflow logging).
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/training/{teacher_audit,formatting,qlora}.py`
+- `scripts/train_qlora.py`, `docs/model-card/model_card.md`
+- `reports/{teacher_audit_train,train_status}.json`
+- `tests/unit/test_training_pipeline.py`
+
+### Limitations
+- No CUDA GPU on this machine; per spec Gate, pipeline stops at documented `training_ready_no_gpu` state without fabricating weights.
+
+
 ## Phase 2 - Fine-tuning
 
 ### Commands Run
