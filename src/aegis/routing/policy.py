@@ -69,6 +69,8 @@ class RoutingResult:
     attempts: list[AttemptTrace]
     total_latency_ms: float
     total_cost_usd: float
+    pre_inference_features: dict[str, float] = field(default_factory=dict)
+    candidate_scores: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _actual_cost_usd(spec: CandidateModelSpec, resp: ModelResponse) -> float:
@@ -123,11 +125,29 @@ def route_and_execute(
         )
 
     scored: list[tuple[CandidateModelSpec, float, float]] = []
+    candidate_scores: list[dict[str, Any]] = []
+    pre_feats: dict[str, float] = {}
     for c in healthy:
         feats = extract_pre_inference_features(text, model_idx=c.model_idx)
+        if not pre_feats:
+            pre_feats = {k: v for k, v in feats.items() if k != "model_idx"}
         est_cost = c.estimate_cost_usd(feats["estimated_tokens"])
-        if est_cost <= policy.max_cost_usd and c.base_latency_ms <= policy.max_latency_ms:
-            prob = float(scorer(feats, c))
+        within_budget = (
+            est_cost <= policy.max_cost_usd and c.base_latency_ms <= policy.max_latency_ms
+        )
+        prob = float(scorer(feats, c))
+        candidate_scores.append(
+            {
+                "name": c.name,
+                "model_idx": c.model_idx,
+                "calibrated_probability": round(prob, 4),
+                "estimated_cost_usd": est_cost,
+                "base_latency_ms": c.base_latency_ms,
+                "within_budget": within_budget,
+                "meets_quality_threshold": prob >= policy.quality_threshold,
+            }
+        )
+        if within_budget:
             scored.append((c, prob, est_cost))
 
     if not scored:
@@ -186,6 +206,8 @@ def route_and_execute(
             attempts=attempts,
             total_latency_ms=round(total_latency, 3),
             total_cost_usd=round(total_cost, 6),
+            pre_inference_features=pre_feats,
+            candidate_scores=candidate_scores,
         )
 
     # Bounded single fallback
@@ -230,6 +252,8 @@ def route_and_execute(
                 attempts=attempts,
                 total_latency_ms=round(total_latency, 3),
                 total_cost_usd=round(total_cost, 6),
+                pre_inference_features=pre_feats,
+                candidate_scores=candidate_scores,
             )
 
     return RoutingResult(
@@ -241,4 +265,6 @@ def route_and_execute(
         attempts=attempts,
         total_latency_ms=round(total_latency, 3),
         total_cost_usd=round(total_cost, 6),
+        pre_inference_features=pre_feats,
+        candidate_scores=candidate_scores,
     )

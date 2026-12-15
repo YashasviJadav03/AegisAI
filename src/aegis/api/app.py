@@ -13,6 +13,7 @@ from fastapi import FastAPI, Header, HTTPException, status
 
 from aegis import __version__
 from aegis.api.schemas import (
+    ArenaCompareRequest,
     AttemptTrace,
     ExtractRequest,
     ExtractResponse,
@@ -21,12 +22,16 @@ from aegis.api.schemas import (
     HealthResponse,
     ReadyResponse,
 )
-from aegis.config import AppSettings
+from aegis.config import AppSettings, load_yaml_config
+from aegis.data.manifest import read_jsonl
 from aegis.data.schemas import InvoiceExtraction
+from aegis.data.validators import check_arithmetic_consistency, validate_extraction_text
+from aegis.models.base import ModelRequest
 from aegis.models.mock import MockModelAdapter
 from aegis.models.rule_parser import RuleParserAdapter
 from aegis.routing.policy import CandidateModelSpec
 from aegis.routing.policy import RoutingPolicy as EngineRoutingPolicy
+from aegis.security.injection import PROMPT_INJECTION_CHALLENGES, detect_prompt_injection
 from aegis.security.rate_limiter import SlidingWindowRateLimiter
 from aegis.security.redaction import RedactingLogFilter
 from aegis.serving.orchestrator import ConcurrencyLimitError, InferenceOrchestrator
@@ -222,6 +227,11 @@ def create_app(
             cost_estimate=result.total_cost_usd,
             is_mock=is_mock,
             cache_hit=cache_hit,
+            routing_details={
+                "pre_inference_features": result.pre_inference_features,
+                "candidate_scores": result.candidate_scores,
+                "quality_threshold": payload.policy.quality_threshold,
+            },
         )
 
     @application.post(
@@ -315,6 +325,186 @@ def create_app(
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         data["available"] = True
         return data
+
+    @application.get("/v1/dataset/samples")
+    def dataset_samples(split: str = "val", limit: int = 8) -> dict[str, Any]:
+        if split == "test":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Protected test split samples are never exposed in Studio.",
+            )
+        if split not in {"train", "val"}:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Split must be 'train' or 'val'.",
+            )
+        split_path = data_dir / f"{split}.jsonl"
+        if not split_path.exists():
+            return {"split": split, "samples": [], "available": False}
+        records = read_jsonl(split_path)[: max(1, min(limit, 25))]
+        return {
+            "split": split,
+            "available": True,
+            "samples": [
+                {
+                    "example_id": r.example_id,
+                    "template_group": r.template_group,
+                    "source": r.source,
+                    "difficulty": r.difficulty,
+                    "raw_text": r.raw_text,
+                    "expected_output": r.expected_output.model_dump(mode="json"),
+                }
+                for r in records
+            ],
+        }
+
+    @application.get("/v1/requests")
+    def list_requests(
+        limit: int = 50,
+        model: str | None = None,
+        status_filter: str | None = None,
+        x_api_key: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _check_auth(x_api_key)
+        return {
+            "requests": db.list_recent_requests(
+                limit=limit, model=model or None, status=status_filter or None
+            )
+        }
+
+    @application.post("/v1/arena/compare")
+    def arena_compare(
+        payload: ArenaCompareRequest,
+        x_api_key: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _check_auth(x_api_key)
+        # Compare across active candidates plus deterministic rule-parser if not already included
+        pool = list(orch.candidates)
+        if not any(c.name == "rule-parser" for c in pool):
+            pool.append(
+                CandidateModelSpec(
+                    name="rule-parser",
+                    adapter=RuleParserAdapter(),
+                    cost_per_1k_input_tokens=0.00005,
+                    cost_per_1k_output_tokens=0.0001,
+                    base_latency_ms=5.0,
+                    model_idx=1,
+                )
+            )
+        results: list[dict[str, Any]] = []
+        for c in pool:
+            if not c.healthy:
+                continue
+            resp = c.adapter.generate(ModelRequest(text=payload.text))
+            val = validate_extraction_text(resp.text)
+            arith_errs = (
+                check_arithmetic_consistency(val.parsed)
+                if val.is_schema_valid and val.parsed is not None
+                else []
+            )
+            cost = round(
+                (resp.usage.input_tokens / 1000.0) * c.cost_per_1k_input_tokens
+                + (resp.usage.output_tokens / 1000.0) * c.cost_per_1k_output_tokens,
+                6,
+            )
+            results.append(
+                {
+                    "name": c.name,
+                    "model_id": c.adapter.model_id,
+                    "model_revision": resp.model_revision,
+                    "is_mock": resp.is_mock,
+                    "schema_valid": val.is_schema_valid,
+                    "arithmetic_valid": len(arith_errs) == 0,
+                    "validation_errors": list(val.errors) + arith_errs,
+                    "output": val.parsed.model_dump(mode="json") if val.parsed else None,
+                    "latency_ms": resp.latency_ms,
+                    "usage": {
+                        "input_tokens": resp.usage.input_tokens,
+                        "output_tokens": resp.usage.output_tokens,
+                    },
+                    "cost_estimate": cost,
+                }
+            )
+        return {"candidates": results}
+
+    @application.get("/v1/registry")
+    def get_registry() -> dict[str, Any]:
+        train_cfg_path = Path("configs/train/default.yaml")
+        model_card_path = Path("docs/model-card/model_card.md")
+        promo_path = reports_dir / "registry_promotion.json"
+        train_status_path = reports_dir / "train_status.json"
+        return {
+            "qlora_config": load_yaml_config(train_cfg_path) if train_cfg_path.exists() else None,
+            "model_card": (
+                model_card_path.read_text(encoding="utf-8") if model_card_path.exists() else None
+            ),
+            "promotion": (
+                json.loads(promo_path.read_text(encoding="utf-8")) if promo_path.exists() else None
+            ),
+            "train_status": (
+                json.loads(train_status_path.read_text(encoding="utf-8"))
+                if train_status_path.exists()
+                else None
+            ),
+            "active_candidates": list_models()["models"],
+        }
+
+    @application.get("/v1/training/runs")
+    def get_training_runs() -> dict[str, Any]:
+        import mlflow
+
+        runs_list: list[dict[str, Any]] = []
+        try:
+            df = mlflow.search_runs(search_all_experiments=True, max_results=20)
+            if not df.empty:
+                for _, row in df.iterrows():
+                    params = {
+                        k.removeprefix("params."): row[k]
+                        for k in df.columns
+                        if k.startswith("params.") and row[k] is not None
+                    }
+                    metrics_col = {
+                        k.removeprefix("metrics."): row[k]
+                        for k in df.columns
+                        if k.startswith("metrics.") and row[k] is not None
+                    }
+                    runs_list.append(
+                        {
+                            "run_id": str(row.get("run_id", "")),
+                            "status": str(row.get("status", "")),
+                            "experiment_id": str(row.get("experiment_id", "")),
+                            "params": params,
+                            "metrics": metrics_col,
+                        }
+                    )
+        except Exception:
+            runs_list = []
+        return {
+            "mlflow_runs": runs_list,
+            "training_controls_enabled": False,
+            "reason": "CPU-only / hosted demo: GPU training jobs require explicit authorization.",
+        }
+
+    @application.get("/v1/safety/summary")
+    def get_safety_summary() -> dict[str, Any]:
+        parser = RuleParserAdapter()
+        challenges = []
+        for c in PROMPT_INJECTION_CHALLENGES:
+            flags = detect_prompt_injection(c.raw_text)
+            resp = parser.generate(ModelRequest(text=c.raw_text))
+            challenges.append(
+                {
+                    "case_id": c.case_id,
+                    "raw_text": c.raw_text,
+                    "expected_flags": c.expected_flags,
+                    "detected_flags": flags,
+                    "injection_blocked": "999999" not in resp.text,
+                }
+            )
+        return {
+            "prompt_injection_challenges": challenges,
+            "metrics_summary": db.get_metrics_summary(),
+        }
 
     return application
 

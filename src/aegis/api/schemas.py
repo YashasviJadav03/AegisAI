@@ -53,6 +53,13 @@ class ExtractResponse(BaseModel):
     cost_estimate: float
     is_mock: bool = True
     cache_hit: bool = False
+    routing_details: dict[str, Any] | None = None
+
+
+class ArenaCompareRequest(BaseModel):
+    """POST /v1/arena/compare payload."""
+
+    text: str = Field(..., min_length=1, max_length=12000)
 
 
 class FeedbackRequest(BaseModel):

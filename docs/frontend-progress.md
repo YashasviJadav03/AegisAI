@@ -21,3 +21,26 @@
 - `ruff check src tests scripts`: passed with 0 errors.
 - `pytest -q`: 34 passed.
 - **Browser Subagent Note**: Automated Chrome DevTools browser inspection could not attach because Chrome remote debugging (`DevToolsActivePort`) was not enabled on the host; local Vite + FastAPI servers were started and verified via HTTP.
+
+## Phases 2–7 - Complete Studio Modules & Backend API Extensions
+
+### Implemented
+- **Backend Extensions** (`src/aegis/routing/policy.py`, `src/aegis/serving/persistence.py`, `src/aegis/api/{schemas,app}.py`):
+  - Added `routing_details` (`pre_inference_features`, `candidate_scores`) to `POST /v1/extract`.
+  - Added `POST /v1/arena/compare`, `GET /v1/registry`, `GET /v1/training/runs`, `GET /v1/dataset/samples` (`test` split blocked with `403`), `GET /v1/requests`, and `GET /v1/safety/summary`.
+- **All 10 Studio Modules** (`frontend/src/pages/studio/`):
+  - `InferencePlaygroundPage.jsx`: 3-stage input/policy sliders -> live candidate probability breakdown -> Formatted + Monaco Editor JSON output.
+  - `ModelArenaPage.jsx`: side-by-side multi-model execution with field-level diff highlighting.
+  - `ModelRegistryPage.jsx`: candidate profiles, QLoRA config, release promotion gate, and model card.
+  - `TrainingStudioPage.jsx`: read-only MLflow runs table, QLoRA status, and teacher audit stats.
+  - `DatasetExplorerPage.jsx`: manifest hashes, ECharts split/difficulty bar chart, protected `test` notice, and `train`/`val` sample browser.
+  - `RoutingIntelligencePage.jsx`: classifier Brier/AUROC table, ECharts isotonic calibration curve, policy comparison vs static baselines.
+  - `EvaluationLabPage.jsx`: ECharts quality-cost Pareto frontier, ablations, forgetting audit, and concurrency benchmarks.
+  - `ObservabilityPage.jsx`: KPIs, filterable recent requests table, and redacted trace inspector.
+  - `SafetyPage.jsx`: prompt-injection challenge suite results and validation boundary notice.
+  - `DocumentationPage.jsx`: quick-start commands, ML glossary, and API reference.
+
+### Verification
+- `cd frontend && npm run build`: 2,592 modules transformed, built `dist/index.html`, `dist/assets/index-*.css`, `dist/assets/index-*.js`.
+- `ruff check src tests scripts`: passed with 0 errors.
+- `pytest -q`: **35 passed** (including `tests/integration/test_studio_endpoints.py`).

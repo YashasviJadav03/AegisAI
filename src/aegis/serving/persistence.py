@@ -234,3 +234,32 @@ class DatabaseStore:
             "total_cost_usd": round(sum(r.cost_usd for r in reqs), 6),
             "model_mix": model_mix,
         }
+
+    def list_recent_requests(
+        self,
+        limit: int = 50,
+        model: str | None = None,
+        status: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """List recent redacted inference requests with optional model/status filters."""
+        with Session(self.engine) as session:
+            stmt = select(InferenceRequestRow).order_by(InferenceRequestRow.created_at.desc())
+            if model:
+                stmt = stmt.where(InferenceRequestRow.selected_model == model)
+            if status:
+                stmt = stmt.where(InferenceRequestRow.status == status)
+            rows = session.scalars(stmt.limit(max(1, min(limit, 200)))).all()
+            return [
+                {
+                    "request_id": r.id,
+                    "tenant_id": r.tenant_id,
+                    "input_hash": r.input_hash,
+                    "route_reason": r.route_reason,
+                    "selected_model": r.selected_model,
+                    "latency_ms": r.latency_ms,
+                    "cost_usd": r.cost_usd,
+                    "status": r.status,
+                    "created_at": r.created_at.isoformat(),
+                }
+                for r in rows
+            ]

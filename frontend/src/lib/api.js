@@ -49,14 +49,6 @@ export function useHealthQuery() {
   });
 }
 
-export function useReadyQuery() {
-  return useQuery({
-    queryKey: ["readyz"],
-    queryFn: () => fetchJson("/readyz"),
-    retry: 1
-  });
-}
-
 export function useModelsQuery() {
   return useQuery({
     queryKey: ["models"],
@@ -85,10 +77,69 @@ export function useDatasetOverviewQuery() {
   });
 }
 
+export function useDatasetSamplesQuery(split = "val", limit = 8) {
+  return useQuery({
+    queryKey: ["dataset-samples", split, limit],
+    queryFn: () => fetchJson(`/v1/dataset/samples?split=${encodeURIComponent(split)}&limit=${limit}`)
+  });
+}
+
+export function useRegistryQuery() {
+  return useQuery({
+    queryKey: ["registry"],
+    queryFn: () => fetchJson("/v1/registry")
+  });
+}
+
+export function useTrainingRunsQuery() {
+  return useQuery({
+    queryKey: ["training-runs"],
+    queryFn: () => fetchJson("/v1/training/runs")
+  });
+}
+
+export function useRequestsListQuery(model = "", statusFilter = "") {
+  return useQuery({
+    queryKey: ["requests-list", model, statusFilter],
+    queryFn: () => {
+      const params = new URLSearchParams({ limit: "50" });
+      if (model) params.set("model", model);
+      if (statusFilter) params.set("status_filter", statusFilter);
+      return fetchJson(`/v1/requests?${params.toString()}`);
+    }
+  });
+}
+
+export function useRequestTraceQuery(requestId) {
+  return useQuery({
+    queryKey: ["request-trace", requestId],
+    queryFn: () => fetchJson(`/v1/requests/${encodeURIComponent(requestId)}`),
+    enabled: Boolean(requestId)
+  });
+}
+
+export function useSafetySummaryQuery() {
+  return useQuery({
+    queryKey: ["safety-summary"],
+    queryFn: () => fetchJson("/v1/safety/summary")
+  });
+}
+
 export function useExtractMutation() {
   return useMutation({
     mutationFn: (payload) =>
       fetchJson("/v1/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+  });
+}
+
+export function useArenaCompareMutation() {
+  return useMutation({
+    mutationFn: (payload) =>
+      fetchJson("/v1/arena/compare", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
