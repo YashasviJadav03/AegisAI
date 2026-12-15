@@ -219,7 +219,7 @@ def run_qlora_training(
     val_ds = _to_text(val_records)
 
     sft_params = inspect.signature(SFTConfig.__init__).parameters
-    sft_kwargs: dict[str, Any] = {
+    raw_kwargs: dict[str, Any] = {
         "output_dir": cfg.output_dir,
         "num_train_epochs": cfg.training.num_train_epochs,
         "max_steps": cfg.training.smoke_steps if smoke_test else -1,
@@ -234,10 +234,13 @@ def run_qlora_training(
         "eval_steps": 10 if smoke_test else 50,
     }
     if "max_length" in sft_params:
-        sft_kwargs["max_length"] = cfg.max_seq_length
+        raw_kwargs["max_length"] = cfg.max_seq_length
     elif "max_seq_length" in sft_params:
-        sft_kwargs["max_seq_length"] = cfg.max_seq_length
+        raw_kwargs["max_seq_length"] = cfg.max_seq_length
+    if "warmup_ratio" not in sft_params and "warmup_steps" in sft_params:
+        raw_kwargs["warmup_steps"] = 5
 
+    sft_kwargs = {k: v for k, v in raw_kwargs.items() if k in sft_params}
     sft_cfg = SFTConfig(**sft_kwargs)
 
     trainer = SFTTrainer(
