@@ -24,3 +24,31 @@
 
 ### Limitations
 - CPU-only environment (no local NVIDIA GPU); mock mode is enabled by default (`mock_mode=true`).
+
+## Phase 1 - Dataset and Baselines
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/generate_data.py --config configs/data/default.yaml`
+- `.\.venv\Scripts\python.exe scripts/evaluate.py --split val --adapters rule_parser,mock_small --output-json reports/baseline_val.json`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Generated 1,920 records (1,800 synthetic + 120 challenge), excluded 0 duplicates; dataset SHA-256: `9202f19d0cbffbfea00b297a9cf3a0a581d3ba085bdc3da47e1f57836325aacb`.
+- Validation baseline (`val` split):
+  - `rule_parser`: `schema_validity=1.0`, `record_exact_match=0.41`, `line_item_f1=0.8233`
+  - `mock_small`: `schema_validity=1.0`, `record_exact_match=0.2133`, `line_item_f1=0.4633`
+- `pytest -q`: 14 passed.
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/data/{generator,validators,splitting,manifest}.py`
+- `src/aegis/models/{rule_parser,prompts,transformers_adapter}.py`
+- `src/aegis/evaluation/metrics.py`
+- `scripts/{generate_data,evaluate}.py`, `configs/eval/{baseline,default}.yaml`
+- `docs/data-card/data_card.md`, `reports/baseline_val.json`
+- `tests/unit/{test_validators,test_dataset_pipeline}.py`
+
+### Limitations
+- Base Transformers zero-shot/few-shot evaluation requires installing `[cpu-llm]` or `[gpu]` and downloading weights; CPU-only CI runs `rule_parser` and `mock_small` baselines.
+

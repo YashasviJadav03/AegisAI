@@ -1,0 +1,408 @@
+{
+  "split": "val",
+  "num_records": 300,
+  "models": {
+    "rule_parser": {
+      "model_id": "rule-parser-v1",
+      "model_revision": "rule-1.0.0",
+      "is_mock": false,
+      "metrics": {
+        "overall": {
+          "count": 300,
+          "schema_validity": 1.0,
+          "record_exact_match": 0.41,
+          "macro_field_exact_match": 0.8525,
+          "per_field_exact_match": {
+            "invoice_number": 1.0,
+            "issue_date": 1.0,
+            "currency": 1.0,
+            "vendor_name": 1.0,
+            "subtotal_minor": 0.7867,
+            "tax_minor": 0.7867,
+            "total_minor": 0.5433,
+            "status": 0.7033
+          },
+          "line_item_f1": 0.8233,
+          "numeric_consistency_rate": 1.0,
+          "missing_field_hallucination_rate": 0.0,
+          "abstention_precision": 0.1705,
+          "abstention_recall": 0.4839,
+          "latency_ms": {
+            "mean": 0.372,
+            "p50": 0.298,
+            "p95": 0.645
+          },
+          "token_usage": {
+            "total_input_tokens": 10545,
+            "total_output_tokens": 1642
+          }
+        },
+        "confidence_intervals_95": {
+          "record_exact_match": [
+            0.4,
+            0.42
+          ],
+          "schema_validity": [
+            1.0,
+            1.0
+          ]
+        },
+        "by_difficulty": {
+          "easy": {
+            "count": 128,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.0,
+            "macro_field_exact_match": 0.7207,
+            "per_field_exact_match": {
+              "invoice_number": 1.0,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 0.5,
+              "tax_minor": 0.5,
+              "total_minor": 0.1328,
+              "status": 0.6328
+            },
+            "line_item_f1": 0.7266,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.0,
+            "abstention_recall": 1.0,
+            "latency_ms": {
+              "mean": 0.361,
+              "p50": 0.267,
+              "p95": 0.613
+            },
+            "token_usage": {
+              "total_input_tokens": 4537,
+              "total_output_tokens": 820
+            }
+          },
+          "hard": {
+            "count": 72,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.7778,
+            "macro_field_exact_match": 0.9722,
+            "per_field_exact_match": {
+              "invoice_number": 1.0,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 1.0,
+              "tax_minor": 1.0,
+              "total_minor": 1.0,
+              "status": 0.7778
+            },
+            "line_item_f1": 1.0,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 1.0,
+            "abstention_recall": 0.4839,
+            "latency_ms": {
+              "mean": 0.393,
+              "p50": 0.307,
+              "p95": 0.863
+            },
+            "token_usage": {
+              "total_input_tokens": 2505,
+              "total_output_tokens": 303
+            }
+          },
+          "medium": {
+            "count": 100,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.67,
+            "macro_field_exact_match": 0.935,
+            "per_field_exact_match": {
+              "invoice_number": 1.0,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 1.0,
+              "tax_minor": 1.0,
+              "total_minor": 0.74,
+              "status": 0.74
+            },
+            "line_item_f1": 0.82,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.0,
+            "abstention_recall": 1.0,
+            "latency_ms": {
+              "mean": 0.37,
+              "p50": 0.315,
+              "p95": 0.607
+            },
+            "token_usage": {
+              "total_input_tokens": 3503,
+              "total_output_tokens": 519
+            }
+          }
+        },
+        "by_missing_field_slice": {
+          "has_missing_fields": {
+            "count": 70,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.5143,
+            "macro_field_exact_match": 0.9143,
+            "per_field_exact_match": {
+              "invoice_number": 1.0,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 1.0,
+              "tax_minor": 1.0,
+              "total_minor": 0.7714,
+              "status": 0.5429
+            },
+            "line_item_f1": 0.8369,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.0,
+            "abstention_recall": 0.0,
+            "latency_ms": {
+              "mean": 0.346,
+              "p50": 0.306,
+              "p95": 0.552
+            },
+            "token_usage": {
+              "total_input_tokens": 2178,
+              "total_output_tokens": 304
+            }
+          },
+          "complete_fields": {
+            "count": 230,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.3783,
+            "macro_field_exact_match": 0.8337,
+            "per_field_exact_match": {
+              "invoice_number": 1.0,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 0.7217,
+              "tax_minor": 0.7217,
+              "total_minor": 0.4739,
+              "status": 0.7522
+            },
+            "line_item_f1": 0.8192,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.2083,
+            "abstention_recall": 1.0,
+            "latency_ms": {
+              "mean": 0.379,
+              "p50": 0.293,
+              "p95": 0.661
+            },
+            "token_usage": {
+              "total_input_tokens": 8367,
+              "total_output_tokens": 1338
+            }
+          }
+        }
+      }
+    },
+    "mock_small": {
+      "model_id": "mock-small-v1",
+      "model_revision": "mock-small-0001",
+      "is_mock": true,
+      "metrics": {
+        "overall": {
+          "count": 300,
+          "schema_validity": 1.0,
+          "record_exact_match": 0.2133,
+          "macro_field_exact_match": 0.7058,
+          "per_field_exact_match": {
+            "invoice_number": 0.48,
+            "issue_date": 1.0,
+            "currency": 1.0,
+            "vendor_name": 0.59,
+            "subtotal_minor": 0.75,
+            "tax_minor": 0.5367,
+            "total_minor": 0.5367,
+            "status": 0.7533
+          },
+          "line_item_f1": 0.4633,
+          "numeric_consistency_rate": 1.0,
+          "missing_field_hallucination_rate": 0.1429,
+          "abstention_precision": 0.1667,
+          "abstention_recall": 0.3226,
+          "latency_ms": {
+            "mean": 0.257,
+            "p50": 0.215,
+            "p95": 0.469
+          },
+          "token_usage": {
+            "total_input_tokens": 10545,
+            "total_output_tokens": 793
+          }
+        },
+        "confidence_intervals_95": {
+          "record_exact_match": [
+            0.16,
+            0.287
+          ],
+          "schema_validity": [
+            1.0,
+            1.0
+          ]
+        },
+        "by_difficulty": {
+          "easy": {
+            "count": 128,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.5,
+            "macro_field_exact_match": 0.9375,
+            "per_field_exact_match": {
+              "invoice_number": 0.5,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 1.0,
+              "subtotal_minor": 1.0,
+              "tax_minor": 1.0,
+              "total_minor": 1.0,
+              "status": 1.0
+            },
+            "line_item_f1": 0.5,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 1.0,
+            "abstention_recall": 1.0,
+            "latency_ms": {
+              "mean": 0.27,
+              "p50": 0.208,
+              "p95": 0.513
+            },
+            "token_usage": {
+              "total_input_tokens": 4537,
+              "total_output_tokens": 407
+            }
+          },
+          "hard": {
+            "count": 72,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.0,
+            "macro_field_exact_match": 0.4566,
+            "per_field_exact_match": {
+              "invoice_number": 0.5694,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 0.2222,
+              "subtotal_minor": 0.4306,
+              "tax_minor": 0.0,
+              "total_minor": 0.0,
+              "status": 0.4306
+            },
+            "line_item_f1": 0.5694,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.3704,
+            "abstention_recall": 0.3226,
+            "latency_ms": {
+              "mean": 0.252,
+              "p50": 0.218,
+              "p95": 0.469
+            },
+            "token_usage": {
+              "total_input_tokens": 2505,
+              "total_output_tokens": 186
+            }
+          },
+          "medium": {
+            "count": 100,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.0,
+            "macro_field_exact_match": 0.5887,
+            "per_field_exact_match": {
+              "invoice_number": 0.39,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 0.33,
+              "subtotal_minor": 0.66,
+              "tax_minor": 0.33,
+              "total_minor": 0.33,
+              "status": 0.67
+            },
+            "line_item_f1": 0.34,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.1852,
+            "abstention_precision": 0.0,
+            "abstention_recall": 1.0,
+            "latency_ms": {
+              "mean": 0.244,
+              "p50": 0.217,
+              "p95": 0.381
+            },
+            "token_usage": {
+              "total_input_tokens": 3503,
+              "total_output_tokens": 200
+            }
+          }
+        },
+        "by_missing_field_slice": {
+          "has_missing_fields": {
+            "count": 70,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.0,
+            "macro_field_exact_match": 0.5857,
+            "per_field_exact_match": {
+              "invoice_number": 0.4571,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 0.4857,
+              "subtotal_minor": 0.6143,
+              "tax_minor": 0.2571,
+              "total_minor": 0.2571,
+              "status": 0.6143
+            },
+            "line_item_f1": 0.3857,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.1429,
+            "abstention_precision": 0.28,
+            "abstention_recall": 0.4375,
+            "latency_ms": {
+              "mean": 0.248,
+              "p50": 0.207,
+              "p95": 0.419
+            },
+            "token_usage": {
+              "total_input_tokens": 2178,
+              "total_output_tokens": 146
+            }
+          },
+          "complete_fields": {
+            "count": 230,
+            "schema_validity": 1.0,
+            "record_exact_match": 0.2783,
+            "macro_field_exact_match": 0.7424,
+            "per_field_exact_match": {
+              "invoice_number": 0.487,
+              "issue_date": 1.0,
+              "currency": 1.0,
+              "vendor_name": 0.6217,
+              "subtotal_minor": 0.7913,
+              "tax_minor": 0.6217,
+              "total_minor": 0.6217,
+              "status": 0.7957
+            },
+            "line_item_f1": 0.487,
+            "numeric_consistency_rate": 1.0,
+            "missing_field_hallucination_rate": 0.0,
+            "abstention_precision": 0.0857,
+            "abstention_recall": 0.2,
+            "latency_ms": {
+              "mean": 0.259,
+              "p50": 0.215,
+              "p95": 0.48
+            },
+            "token_usage": {
+              "total_input_tokens": 8367,
+              "total_output_tokens": 647
+            }
+          }
+        }
+      }
+    }
+  }
+}
