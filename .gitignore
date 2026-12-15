@@ -22,8 +22,8 @@ htmlcov/
 credentials*.json
 
 # Data, weights, and artifacts (stored outside Git)
-data/
-datasets/
+/data/
+/datasets/
 checkpoints/
 weights/
 mlruns/

@@ -1,0 +1,19 @@
+# Dataset generation configuration (Phase 1+)
+seed: 42
+generator_version: "1.0.0"
+schema_version: "1.0.0"
+num_synthetic: 1800
+num_challenge: 120
+output_dir: "data/processed"
+split_ratios:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+near_dup_threshold: 0.90
+supported_currencies:
+  - USD
+  - EUR
+  - GBP
+  - CAD
+  - AUD
+  - INR
