@@ -52,3 +52,26 @@
 ### Limitations
 - Base Transformers zero-shot/few-shot evaluation requires installing `[cpu-llm]` or `[gpu]` and downloading weights; CPU-only CI runs `rule_parser` and `mock_small` baselines.
 
+## Phase 2 - Fine-tuning
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/train_qlora.py --config configs/train/default.yaml --smoke-test`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Teacher audit (`train` split only, `mock-teacher-v1`): accepted 306/1395 (`acceptance_rate=0.2194`, 49,900 input tokens, 3,911 output tokens), saved to `reports/teacher_audit_train.json`.
+- QLoRA training smoke test: `status=training_ready_no_gpu`, `mlflow_run_id=9a75db597cb2474c8fcf4061f386ca8a`, `train_count=1395`, `val_count=300`, saved to `reports/train_status.json`.
+- `pytest -q`: 17 passed.
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/training/{formatting,qlora,teacher_audit}.py`, `scripts/train_qlora.py`
+- `configs/eval/{baseline,default}.yaml`, `src/aegis/api/app.py`, `src/aegis/data/generator.py`
+- `src/aegis/models/{prompts,rule_parser,transformers_adapter}.py`
+- `docs/model-card/model_card.md`, `reports/{teacher_audit_train,train_status}.json`
+- `tests/unit/test_training_pipeline.py`, `tests/integration/test_api_health.py`, `tests/unit/{test_dataset_pipeline,test_validators}.py`
+
+### Limitations
+- CPU-only environment without CUDA GPU or `[gpu]` dependencies (`torch`, `peft`, `trl`, `bitsandbytes`); stopped at documented training-ready state per spec without fabricating weights or GPU training results.
+
