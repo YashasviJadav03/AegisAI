@@ -122,3 +122,24 @@
 ### Limitations
 - Candidate predictions for routing labels used `mock-small`, `rule_parser`, and `mock-teacher` in CPU-only mode; real fine-tuned model routing labels require GPU/vLLM inference.
 
+## Phase 5 - Serving and UI
+
+### Commands Run
+- `cd frontend && npm run build`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- `vite build`: 31 modules transformed, built `dist/index.html`, `dist/assets/index-*.css`, `dist/assets/index-*.js` with all 7 dashboard pages.
+- `pytest -q`: 28 passed (async orchestration, bounded concurrency, fallback on schema failure, exact cache isolation, SQLAlchemy persistence, redacted traces, feedback quarantine, 503/504 error handling).
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/serving/{vllm_adapter,cache,persistence,orchestrator}.py`
+- `src/aegis/api/{app,schemas}.py`
+- `frontend/src/{App.jsx,styles.css}`
+- `tests/integration/test_serving_and_api.py`
+
+### Limitations
+- Live vLLM GPU server is not running in this CPU-only Windows environment; `VLLMAdapter` is implemented and tested against mock/rule-parser orchestration, with SQLite used for local/CI persistence alongside PostgreSQL support.
+
