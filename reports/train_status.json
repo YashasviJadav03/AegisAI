@@ -1,0 +1,8 @@
+{
+  "status": "training_ready_no_gpu",
+  "mlflow_run_id": "9a75db597cb2474c8fcf4061f386ca8a",
+  "reason": "GPU dependencies (torch/peft/trl/bitsandbytes) not installed in CPU env.",
+  "train_count": 1395,
+  "val_count": 300,
+  "smoke_test": true
+}

@@ -1,0 +1,11 @@
+{
+  "teacher_model_id": "mock-teacher-v1",
+  "teacher_revision": "mock-teacher-0001",
+  "prompt_hash": "437933f13bf8fee1",
+  "total_records": 1395,
+  "accepted_count": 306,
+  "rejected_count": 1089,
+  "acceptance_rate": 0.2194,
+  "total_input_tokens": 49900,
+  "total_output_tokens": 3911
+}
