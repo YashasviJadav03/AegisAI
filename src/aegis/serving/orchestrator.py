@@ -46,14 +46,6 @@ class InferenceOrchestrator:
     def _default_candidates() -> list[CandidateModelSpec]:
         return [
             CandidateModelSpec(
-                name="rule-parser",
-                adapter=RuleParserAdapter(),
-                cost_per_1k_input_tokens=0.00005,
-                cost_per_1k_output_tokens=0.0001,
-                base_latency_ms=5.0,
-                model_idx=0,
-            ),
-            CandidateModelSpec(
                 name="mock-small",
                 adapter=MockModelAdapter(
                     model_id="mock-small-v1", model_revision="mock-small-0001"
@@ -61,6 +53,14 @@ class InferenceOrchestrator:
                 cost_per_1k_input_tokens=0.0001,
                 cost_per_1k_output_tokens=0.0002,
                 base_latency_ms=40.0,
+                model_idx=0,
+            ),
+            CandidateModelSpec(
+                name="rule-parser",
+                adapter=RuleParserAdapter(),
+                cost_per_1k_input_tokens=0.00005,
+                cost_per_1k_output_tokens=0.0001,
+                base_latency_ms=5.0,
                 model_idx=1,
             ),
             CandidateModelSpec(

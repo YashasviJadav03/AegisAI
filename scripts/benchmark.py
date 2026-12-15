@@ -7,6 +7,7 @@ from typing import Annotated
 
 import typer
 
+from aegis.config import load_yaml_config
 from aegis.data.manifest import read_jsonl
 from aegis.models.mock import MockModelAdapter
 from aegis.models.rule_parser import RuleParserAdapter
@@ -25,6 +26,8 @@ def main(
     ),
 ) -> None:
     """Benchmark serving variants across concurrency 1, 4, 8, 16 on validation subset."""
+    if config.exists():
+        load_yaml_config(config)
     val_path = data_dir / "val.jsonl"
     if not val_path.exists():
         raise FileNotFoundError(f"Validation split not found at {val_path}")

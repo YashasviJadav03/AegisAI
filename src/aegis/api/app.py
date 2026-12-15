@@ -54,7 +54,7 @@ def _build_candidates(cfg: AppSettings) -> list[CandidateModelSpec]:
                 cost_per_1k_input_tokens=0.0025,
                 cost_per_1k_output_tokens=0.0100,
                 base_latency_ms=250.0,
-                model_idx=1,
+                model_idx=2,
             ),
         ]
     return [
@@ -64,7 +64,7 @@ def _build_candidates(cfg: AppSettings) -> list[CandidateModelSpec]:
             cost_per_1k_input_tokens=0.00005,
             cost_per_1k_output_tokens=0.0001,
             base_latency_ms=5.0,
-            model_idx=0,
+            model_idx=1,
         ),
     ]
 
@@ -133,7 +133,7 @@ def create_app(
             )
         if len(payload.text) > cfg.max_input_chars:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail=f"Input text exceeds max_input_chars ({cfg.max_input_chars})",
             )
 
