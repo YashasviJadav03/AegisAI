@@ -1,0 +1,24 @@
+# QLoRA training configuration (Phase 2+)
+seed: 42
+base_model_id: "Qwen/Qwen2.5-0.5B-Instruct"
+base_model_revision: "main"
+output_dir: "checkpoints/aegis-invoice-qlora"
+max_seq_length: 1024
+load_in_4bit: true
+bnb_4bit_quant_type: "nf4"
+bnb_4bit_use_double_quant: true
+compute_dtype: "bfloat16"
+lora:
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: "all-linear"
+training:
+  num_train_epochs: 2
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 2.0e-4
+  warmup_ratio: 0.03
+  gradient_checkpointing: true
+  smoke_steps: 20
+mlflow_experiment: "aegisai-qlora-sft"

@@ -1,0 +1,19 @@
+# Learned router configuration (Phase 4+)
+seed: 42
+model_type: "xgboost"
+calibration_method: "isotonic"
+default_quality_threshold: 0.85
+max_fallbacks: 1
+candidates:
+  - name: "mock-small"
+    cost_per_1k_input_tokens: 0.0001
+    cost_per_1k_output_tokens: 0.0002
+    base_latency_ms: 40.0
+  - name: "mock-finetuned"
+    cost_per_1k_input_tokens: 0.0002
+    cost_per_1k_output_tokens: 0.0004
+    base_latency_ms: 60.0
+  - name: "mock-teacher"
+    cost_per_1k_input_tokens: 0.0025
+    cost_per_1k_output_tokens: 0.0100
+    base_latency_ms: 250.0
