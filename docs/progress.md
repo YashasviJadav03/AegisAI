@@ -75,3 +75,25 @@
 ### Limitations
 - CPU-only environment without CUDA GPU or `[gpu]` dependencies (`torch`, `peft`, `trl`, `bitsandbytes`); stopped at documented training-ready state per spec without fabricating weights or GPU training results.
 
+## Phase 3 - Evaluation and Forgetting
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/evaluate.py --config configs/eval/default.yaml`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- `evaluate.py`: evaluated `val` split (`300` records) across `rule_parser` (`schema_validity=1.0`, `record_em=0.41`, `line_item_f1=0.8233`) and `mock_small` (`schema_validity=1.0`, `record_em=0.2133`, `line_item_f1=0.4633`), generated `reports/eval_val.{json,csv,md}`.
+- Registry promotion gate (`reports/registry_promotion.json`): `status=blocked` (reasons: candidate is mock adapter and `record_em_improvement_pp=-19.67 < 5.00`).
+- `pytest -q`: 21 passed.
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/evaluation/{metrics,forgetting,registry,reporting}.py`
+- `scripts/evaluate.py`
+- `reports/{eval_val.json,eval_val.csv,eval_val.md,registry_promotion.json}`
+- `tests/unit/test_evaluation_and_registry.py`
+
+### Limitations
+- `lm-evaluation-harness` (`[eval]`) and real GPU fine-tuned weights are not installed in CPU-only CI; forgetting audit ran against the deterministic `mock_general_fixture` (`is_mock=true`), and promotion is blocked accordingly.
+

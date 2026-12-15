@@ -1,0 +1,15 @@
+model_key,model_id,is_mock,slice_type,slice_name,count,schema_validity,record_exact_match,macro_field_exact_match,line_item_f1,numeric_consistency_rate,missing_field_hallucination_rate,abstention_precision,abstention_recall,latency_p50_ms,latency_p95_ms
+rule_parser,rule-parser-v1,False,overall,all,300,1.0,0.41,0.8525,0.8233,1.0,0.0,0.1705,0.4839,0.367,0.759
+rule_parser,rule-parser-v1,False,difficulty,easy,128,1.0,0.0,0.7207,0.7266,1.0,0.0,0.0,1.0,0.342,0.633
+rule_parser,rule-parser-v1,False,difficulty,hard,72,1.0,0.7778,0.9722,1.0,1.0,0.0,1.0,0.4839,0.398,0.787
+rule_parser,rule-parser-v1,False,difficulty,medium,100,1.0,0.67,0.935,0.82,1.0,0.0,0.0,1.0,0.379,0.767
+rule_parser,rule-parser-v1,False,source,synthetic_v1,300,1.0,0.41,0.8525,0.8233,1.0,0.0,0.1705,0.4839,0.367,0.759
+rule_parser,rule-parser-v1,False,missing_field,has_missing_fields,70,1.0,0.5143,0.9143,0.8369,1.0,0.0,0.0,0.0,0.363,0.693
+rule_parser,rule-parser-v1,False,missing_field,complete_fields,230,1.0,0.3783,0.8337,0.8192,1.0,0.0,0.2083,1.0,0.368,0.766
+mock_small,mock-small-v1,True,overall,all,300,1.0,0.2133,0.7058,0.4633,1.0,0.1429,0.1667,0.3226,0.281,0.557
+mock_small,mock-small-v1,True,difficulty,easy,128,1.0,0.5,0.9375,0.5,1.0,0.0,1.0,1.0,0.271,0.556
+mock_small,mock-small-v1,True,difficulty,hard,72,1.0,0.0,0.4566,0.5694,1.0,0.0,0.3704,0.3226,0.307,0.602
+mock_small,mock-small-v1,True,difficulty,medium,100,1.0,0.0,0.5887,0.34,1.0,0.1852,0.0,1.0,0.27,0.484
+mock_small,mock-small-v1,True,source,synthetic_v1,300,1.0,0.2133,0.7058,0.4633,1.0,0.1429,0.1667,0.3226,0.281,0.557
+mock_small,mock-small-v1,True,missing_field,has_missing_fields,70,1.0,0.0,0.5857,0.3857,1.0,0.1429,0.28,0.4375,0.26,0.47
+mock_small,mock-small-v1,True,missing_field,complete_fields,230,1.0,0.2783,0.7424,0.487,1.0,0.0,0.0857,0.2,0.286,0.569
