@@ -1,0 +1,6 @@
+split: "val"
+data_dir: "data/processed"
+adapters:
+  - "rule_parser"
+  - "mock_small"
+output_json: "reports/eval_val.json"
