@@ -97,3 +97,28 @@
 ### Limitations
 - `lm-evaluation-harness` (`[eval]`) and real GPU fine-tuned weights are not installed in CPU-only CI; forgetting audit ran against the deterministic `mock_general_fixture` (`is_mock=true`), and promotion is blocked accordingly.
 
+## Phase 4 - Router
+
+### Commands Run
+- `.\.venv\Scripts\python.exe scripts/train_router.py --config configs/router/default.yaml`
+- `.\.venv\Scripts\pytest.exe -q`
+- `.\.venv\Scripts\ruff.exe check src tests scripts`
+
+### Actual Output
+- Built 4,185 `(request, candidate)` training rows and 900 validation rows across `mock-small`, `mock-finetuned` (`rule_parser`), and `mock-teacher`.
+- Classifier comparison on held-out `val` slice:
+  - `heuristic`: Brier `0.4271`, AUROC `0.5565`
+  - `logistic`: Brier `0.1538`, AUROC `0.8109`
+  - `xgboost_calibrated`: Brier `0.0113`, AUROC `0.9956`, tuned threshold `0.5`
+- `pytest -q`: 25 passed.
+- `ruff check`: passed with 0 errors.
+
+### Changed Files
+- `src/aegis/routing/{features,policy,trainer}.py`
+- `scripts/train_router.py`
+- `reports/router_eval_val.json`
+- `tests/unit/test_router.py`
+
+### Limitations
+- Candidate predictions for routing labels used `mock-small`, `rule_parser`, and `mock-teacher` in CPU-only mode; real fine-tuned model routing labels require GPU/vLLM inference.
+
