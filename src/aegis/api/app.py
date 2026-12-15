@@ -1,29 +1,85 @@
-"""FastAPI application entrypoint for AegisAI (Phase 0 contract + mock extraction)."""
+"""FastAPI application entrypoint for AegisAI (routing, persistence, and dashboard API)."""
 
 from __future__ import annotations
 
+import asyncio
+import json
 import uuid
+from pathlib import Path
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Header, HTTPException, status
 
 from aegis import __version__
 from aegis.api.schemas import (
     AttemptTrace,
     ExtractRequest,
     ExtractResponse,
+    FeedbackRequest,
+    FeedbackResponse,
     HealthResponse,
     ReadyResponse,
 )
 from aegis.config import AppSettings
 from aegis.data.schemas import InvoiceExtraction
-from aegis.models.base import ModelRequest
 from aegis.models.mock import MockModelAdapter
+from aegis.models.rule_parser import RuleParserAdapter
+from aegis.routing.policy import CandidateModelSpec
+from aegis.routing.policy import RoutingPolicy as EngineRoutingPolicy
+from aegis.serving.orchestrator import ConcurrencyLimitError, InferenceOrchestrator
+from aegis.serving.persistence import DatabaseStore
 
 
-def create_app(settings: AppSettings | None = None) -> FastAPI:
+def _build_candidates(cfg: AppSettings) -> list[CandidateModelSpec]:
+    if cfg.mock_mode:
+        return [
+            CandidateModelSpec(
+                name="mock-small",
+                adapter=MockModelAdapter(
+                    model_id="mock-small-v1", model_revision="mock-small-0001"
+                ),
+                cost_per_1k_input_tokens=0.0001,
+                cost_per_1k_output_tokens=0.0002,
+                base_latency_ms=40.0,
+                model_idx=0,
+            ),
+            CandidateModelSpec(
+                name="mock-teacher",
+                adapter=MockModelAdapter(
+                    model_id="mock-teacher-v1", model_revision="mock-teacher-0001"
+                ),
+                cost_per_1k_input_tokens=0.0025,
+                cost_per_1k_output_tokens=0.0100,
+                base_latency_ms=250.0,
+                model_idx=1,
+            ),
+        ]
+    return [
+        CandidateModelSpec(
+            name="rule-parser",
+            adapter=RuleParserAdapter(),
+            cost_per_1k_input_tokens=0.00005,
+            cost_per_1k_output_tokens=0.0001,
+            base_latency_ms=5.0,
+            model_idx=0,
+        ),
+    ]
+
+
+def create_app(
+    settings: AppSettings | None = None,
+    orchestrator: InferenceOrchestrator | None = None,
+    store: DatabaseStore | None = None,
+    reports_dir: Path = Path("reports"),
+    data_dir: Path = Path("data/processed"),
+) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or AppSettings()
-    mock_adapter = MockModelAdapter()
+    orch = orchestrator or InferenceOrchestrator(
+        candidates=_build_candidates(cfg),
+        max_concurrency=cfg.max_concurrency,
+    )
+    db = store or DatabaseStore(cfg.database_url)
 
     application = FastAPI(
         title="AegisAI",
@@ -31,51 +87,212 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         description="Adaptive LLM training, routing, and inference optimization platform",
     )
 
+    def _check_auth(x_api_key: str | None) -> None:
+        if cfg.env != "development" and x_api_key != cfg.api_key:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or missing X-API-Key",
+            )
+
     @application.get("/healthz", response_model=HealthResponse)
     def healthz() -> HealthResponse:
         return HealthResponse(status="ok", mock_mode=cfg.mock_mode)
 
     @application.get("/readyz", response_model=ReadyResponse)
     def readyz() -> ReadyResponse:
-        health = mock_adapter.health()
-        return ReadyResponse(
-            status="ready",
-            models={health["model_id"]: health["status"]},
-        )
+        models = {
+            c.name: ("ready" if c.healthy else "unavailable") for c in orch.candidates
+        }
+        any_ready = any(v == "ready" for v in models.values())
+        if not any_ready:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="No healthy model candidates available",
+            )
+        return ReadyResponse(status="ready", models=models)
 
     @application.post("/v1/extract", response_model=ExtractResponse)
-    def extract_invoice(payload: ExtractRequest) -> ExtractResponse:
-        req_id = payload.request_id or f"req_{uuid.uuid4().hex[:12]}"
-        model_resp = mock_adapter.generate(ModelRequest(text=payload.text))
-        parsed = InvoiceExtraction.model_validate_json(model_resp.text)
+    async def extract_invoice(
+        payload: ExtractRequest,
+        x_api_key: str | None = Header(default=None),
+    ) -> ExtractResponse:
+        _check_auth(x_api_key)
+        if len(payload.text) > cfg.max_input_chars:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Input text exceeds max_input_chars ({cfg.max_input_chars})",
+            )
 
-        attempt = AttemptTrace(
-            model_id=mock_adapter.model_id,
-            model_revision=model_resp.model_revision,
-            latency_ms=model_resp.latency_ms,
-            input_tokens=model_resp.usage.input_tokens,
-            output_tokens=model_resp.usage.output_tokens,
-            cost_usd=0.0,
-            validation_status="valid",
-            error_code=None,
+        req_id = payload.request_id or f"req_{uuid.uuid4().hex[:12]}"
+        eng_policy = EngineRoutingPolicy(
+            quality_threshold=payload.policy.quality_threshold,
+            max_latency_ms=float(payload.policy.max_latency_ms),
+            max_cost_usd=payload.policy.max_cost_usd,
+            max_fallbacks=1,
+        )
+
+        try:
+            result, cache_hit = await orch.extract(
+                text=payload.text,
+                policy=eng_policy,
+                tenant_id=payload.tenant_id,
+                deadline_ms=cfg.default_deadline_ms,
+            )
+        except ConcurrencyLimitError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=str(exc),
+            ) from exc
+        except asyncio.TimeoutError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="Inference exceeded request deadline",
+            ) from exc
+
+        if result.route_reason in {"no_candidates_configured", "no_healthy_candidates"}:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=result.route_reason,
+            )
+
+        parsed = (
+            InvoiceExtraction.model_validate(result.parsed_output)
+            if result.parsed_output is not None
+            else None
+        )
+        attempts = [
+            AttemptTrace(
+                model_id=a.model_name,
+                model_revision=a.model_revision,
+                latency_ms=a.latency_ms,
+                input_tokens=a.input_tokens,
+                output_tokens=a.output_tokens,
+                cost_usd=a.actual_cost_usd,
+                validation_status="valid" if a.validation_passed else "invalid",
+                error_code=(None if a.validation_passed else "VALIDATION_FAILED"),
+            )
+            for a in result.attempts
+        ]
+
+        total_in = sum(a.input_tokens for a in attempts)
+        total_out = sum(a.output_tokens for a in attempts)
+        is_mock = result.response.is_mock if result.response is not None else cfg.mock_mode
+        out_status = parsed.status.value if parsed is not None else "abstained"
+
+        db.record_inference(
+            request_id=req_id,
+            tenant_id=payload.tenant_id,
+            raw_text=payload.text,
+            policy_json=payload.policy.model_dump_json(),
+            route_reason=result.route_reason,
+            selected_model=result.selected_model or "abstained",
+            latency_ms=result.total_latency_ms,
+            cost_usd=result.total_cost_usd,
+            status=out_status,
+            attempts=[a.model_dump() for a in attempts],
         )
 
         return ExtractResponse(
             request_id=req_id,
-            status=parsed.status.value,
+            status=out_status,
             output=parsed,
-            model=mock_adapter.model_id,
-            route_reason="phase0_mock_default",
-            attempts=[attempt],
-            latency_ms=model_resp.latency_ms,
+            model=result.selected_model or "abstained",
+            route_reason=result.route_reason,
+            attempts=attempts,
+            latency_ms=result.total_latency_ms,
             usage={
-                "input_tokens": model_resp.usage.input_tokens,
-                "output_tokens": model_resp.usage.output_tokens,
-                "total_tokens": model_resp.usage.total_tokens,
+                "input_tokens": total_in,
+                "output_tokens": total_out,
+                "total_tokens": total_in + total_out,
             },
-            cost_estimate=0.0,
-            is_mock=model_resp.is_mock,
+            cost_estimate=result.total_cost_usd,
+            is_mock=is_mock,
+            cache_hit=cache_hit,
         )
+
+    @application.post(
+        "/v1/feedback",
+        response_model=FeedbackResponse,
+        status_code=status.HTTP_202_ACCEPTED,
+    )
+    def submit_feedback(
+        payload: FeedbackRequest,
+        x_api_key: str | None = Header(default=None),
+    ) -> FeedbackResponse:
+        _check_auth(x_api_key)
+        try:
+            fb_id = db.record_feedback(
+                request_id=payload.request_id,
+                corrected_output_json=json.dumps(payload.corrected_output),
+                rating=payload.rating,
+            )
+        except KeyError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=str(exc),
+            ) from exc
+        return FeedbackResponse(feedback_id=fb_id, request_id=payload.request_id)
+
+    @application.get("/v1/requests/{request_id}")
+    def get_request_trace(
+        request_id: str,
+        x_api_key: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _check_auth(x_api_key)
+        trace = db.get_request_trace(request_id)
+        if trace is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Request {request_id} not found",
+            )
+        return trace
+
+    @application.get("/v1/models")
+    def list_models() -> dict[str, Any]:
+        return {
+            "mock_mode": cfg.mock_mode,
+            "models": [
+                {
+                    "name": c.name,
+                    "model_id": c.adapter.model_id,
+                    "model_revision": c.adapter.model_revision,
+                    "healthy": c.healthy,
+                    "base_latency_ms": c.base_latency_ms,
+                    "cost_per_1k_input_tokens": c.cost_per_1k_input_tokens,
+                    "cost_per_1k_output_tokens": c.cost_per_1k_output_tokens,
+                }
+                for c in orch.candidates
+            ],
+        }
+
+    @application.get("/v1/metrics/summary")
+    def metrics_summary() -> dict[str, Any]:
+        return db.get_metrics_summary()
+
+    @application.get("/v1/experiments")
+    def list_experiments() -> dict[str, Any]:
+        loaded: dict[str, Any] = {}
+        for name in (
+            "eval_val.json",
+            "baseline_val.json",
+            "router_eval_val.json",
+            "registry_promotion.json",
+            "train_status.json",
+            "teacher_audit_train.json",
+        ):
+            p = reports_dir / name
+            if p.exists():
+                loaded[name.removesuffix(".json")] = json.loads(p.read_text(encoding="utf-8"))
+        return {"reports": loaded}
+
+    @application.get("/v1/dataset/overview")
+    def dataset_overview() -> dict[str, Any]:
+        manifest_path = data_dir / "manifest.json"
+        if not manifest_path.exists():
+            return {"available": False}
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        data["available"] = True
+        return data
 
     return application
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 from aegis.data.schemas import InvoiceExtraction
@@ -21,6 +23,7 @@ class ExtractRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=12000)
     policy: RoutingPolicy = Field(default_factory=RoutingPolicy)
     request_id: str | None = None
+    tenant_id: str = Field(default="default", min_length=1, max_length=64)
 
 
 class AttemptTrace(BaseModel):
@@ -49,6 +52,24 @@ class ExtractResponse(BaseModel):
     usage: dict[str, int]
     cost_estimate: float
     is_mock: bool = True
+    cache_hit: bool = False
+
+
+class FeedbackRequest(BaseModel):
+    """POST /v1/feedback payload."""
+
+    request_id: str
+    corrected_output: dict[str, Any]
+    rating: int = Field(..., ge=1, le=5)
+
+
+class FeedbackResponse(BaseModel):
+    """POST /v1/feedback response."""
+
+    feedback_id: str
+    request_id: str
+    status: str = "accepted"
+    quarantined: bool = True
 
 
 class HealthResponse(BaseModel):
