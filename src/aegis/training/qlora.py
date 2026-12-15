@@ -172,6 +172,8 @@ def run_qlora_training(
         }
 
     # Full GPU QLoRA execution path (invoked only when CUDA + [gpu] deps are present)
+    import inspect
+
     import torch
     from datasets import Dataset
     from peft import LoraConfig, prepare_model_for_kbit_training
@@ -216,21 +218,27 @@ def run_qlora_training(
     train_ds = _to_text(train_records)
     val_ds = _to_text(val_records)
 
-    sft_cfg = SFTConfig(
-        output_dir=cfg.output_dir,
-        max_seq_length=cfg.max_seq_length,
-        num_train_epochs=cfg.training.num_train_epochs,
-        max_steps=cfg.training.smoke_steps if smoke_test else -1,
-        per_device_train_batch_size=cfg.training.per_device_train_batch_size,
-        gradient_accumulation_steps=cfg.training.gradient_accumulation_steps,
-        learning_rate=cfg.training.learning_rate,
-        warmup_ratio=cfg.training.warmup_ratio,
-        gradient_checkpointing=cfg.training.gradient_checkpointing,
-        seed=cfg.seed,
-        logging_steps=5,
-        eval_strategy="steps",
-        eval_steps=10 if smoke_test else 50,
-    )
+    sft_params = inspect.signature(SFTConfig.__init__).parameters
+    sft_kwargs: dict[str, Any] = {
+        "output_dir": cfg.output_dir,
+        "num_train_epochs": cfg.training.num_train_epochs,
+        "max_steps": cfg.training.smoke_steps if smoke_test else -1,
+        "per_device_train_batch_size": cfg.training.per_device_train_batch_size,
+        "gradient_accumulation_steps": cfg.training.gradient_accumulation_steps,
+        "learning_rate": cfg.training.learning_rate,
+        "warmup_ratio": cfg.training.warmup_ratio,
+        "gradient_checkpointing": cfg.training.gradient_checkpointing,
+        "seed": cfg.seed,
+        "logging_steps": 5,
+        "eval_strategy": "steps",
+        "eval_steps": 10 if smoke_test else 50,
+    }
+    if "max_length" in sft_params:
+        sft_kwargs["max_length"] = cfg.max_seq_length
+    elif "max_seq_length" in sft_params:
+        sft_kwargs["max_seq_length"] = cfg.max_seq_length
+
+    sft_cfg = SFTConfig(**sft_kwargs)
 
     trainer = SFTTrainer(
         model=model,
