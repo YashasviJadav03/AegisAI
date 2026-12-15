@@ -78,6 +78,7 @@ class ExampleEval:
 
     example_id: str
     template_group: str
+    source: str
     difficulty: str
     has_missing_gold: bool
     schema_valid: bool
@@ -111,6 +112,7 @@ def evaluate_single(record: DatasetRecord, response: ModelResponse) -> ExampleEv
         return ExampleEval(
             example_id=record.example_id,
             template_group=record.template_group,
+            source=record.source,
             difficulty=record.difficulty,
             has_missing_gold=has_missing_gold,
             schema_valid=False,
@@ -149,6 +151,7 @@ def evaluate_single(record: DatasetRecord, response: ModelResponse) -> ExampleEv
     return ExampleEval(
         example_id=record.example_id,
         template_group=record.template_group,
+        source=record.source,
         difficulty=record.difficulty,
         has_missing_gold=has_missing_gold,
         schema_valid=True,
@@ -262,6 +265,10 @@ def evaluate_predictions(
         "has_missing_fields": _aggregate_evals([e for e in evals if e.has_missing_gold]),
         "complete_fields": _aggregate_evals([e for e in evals if not e.has_missing_gold]),
     }
+    by_source = {
+        src: _aggregate_evals([e for e in evals if e.source == src])
+        for src in sorted({e.source for e in evals})
+    }
 
     ci_rem = bootstrap_group_ci(
         evals,
@@ -282,4 +289,5 @@ def evaluate_predictions(
         },
         "by_difficulty": by_difficulty,
         "by_missing_field_slice": by_missing,
+        "by_source": by_source,
     }

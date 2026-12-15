@@ -1,0 +1,26 @@
+{
+  "promoted": false,
+  "status": "blocked",
+  "checks": {
+    "schema_validity": 1.0,
+    "min_schema_validity": 0.95,
+    "record_em_improvement_pp": -19.67,
+    "min_record_em_improvement_pp": 5.0,
+    "general_max_drop_pp": 5.0,
+    "max_general_drop_pp": 5.0,
+    "artifacts_complete": true,
+    "is_mock_candidate": true
+  },
+  "blocked_reasons": [
+    "Candidate evaluation used mock adapter (no real fine-tuned GPU checkpoint).",
+    "record_exact_match improvement -19.67pp < 5.00pp"
+  ],
+  "artifacts": {
+    "data_card_path": "docs\\data-card\\data_card.md",
+    "model_card_path": "docs\\model-card\\model_card.md",
+    "reproducible_config_path": "configs\\train\\default.yaml",
+    "evaluation_report_path": "reports\\eval_val.json",
+    "license_name": "Apache-2.0",
+    "checkpoint_checksum": "880fca2593a25232351406a4c0675613a4fc30f04d12cad149938c570b0a50ac"
+  }
+}
