@@ -1,0 +1,11 @@
+# Serving and API configuration
+app_name: "AegisAI"
+host: "127.0.0.1"
+port: 8000
+mock_mode: true
+max_input_chars: 12000
+max_concurrency: 8
+default_deadline_ms: 15000
+enable_exact_cache: false
+retain_raw_text: false
+vllm_base_url: "http://127.0.0.1:8001/v1"
