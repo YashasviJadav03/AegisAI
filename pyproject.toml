@@ -7,7 +7,7 @@ name = "aegisai"
 version = "0.1.0"
 description = "Adaptive LLM training, routing and inference optimization platform for structured invoice extraction"
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.14"
 dependencies = [
     "pydantic>=2.7.0,<3.0.0",
     "pydantic-settings>=2.2.0,<3.0.0",
