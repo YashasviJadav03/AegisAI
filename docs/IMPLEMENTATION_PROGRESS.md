@@ -55,4 +55,18 @@
 - **Actual Experiment Results**:
   - Genuine zero-shot CPU inference (`Qwen/Qwen2.5-0.5B-Instruct`, `backend=transformers_cpu`, `execution_mode=real`, `n=10` from `test.jsonl`): `schema_validity=0.0`, `record_exact_match=0.0`, `mean_latency_ms=12946.86`, `input_tokens=2655`, `output_tokens=1640` (raw predictions saved in `reports/base_model_eval.json`).
 - **Blockers**: No local NVIDIA CUDA GPU for `transformers_gpu`, `transformers_quantized` (4-bit/8-bit), or `vllm`.
+- **Commit SHA**: `c7d515a`
 - **Next Steps**: Phase 3 — Genuine GPU QLoRA training (verify GPU availability and document blocker / Colab-Kaggle path).
+
+## Phase 3 — Genuine GPU QLoRA Training
+- **Status**: **Blocked locally (No NVIDIA CUDA GPU)** — reproducible notebook and Linux/WSL2/Colab training guides delivered; no GPU weights fabricated.
+- **Files Changed**:
+  - `notebooks/aegisai_qlora_gpu.ipynb` (new)
+  - `docs/GPU_SETUP.md` (new)
+  - `docs/TRAINING_GUIDE.md` (new)
+- **Commands Executed**:
+  - `.\.venv\Scripts\python.exe scripts/train_qlora.py --config configs/train/default.yaml --smoke-test` (verified `status=training_ready_no_gpu`)
+- **Tests Passed / Failed**: `ruff` 0 errors; `pytest -q` 40 passed.
+- **Actual Experiment Results**: Stopped at `training_ready_no_gpu` (`cuda_available=false`, `gpu_qlora_ready=false`).
+- **Blockers**: Local Windows host has Intel Iris Xe integrated graphics (`nvidia_smi_found=false`, `cuda_available=false`); GPU training requires running `notebooks/aegisai_qlora_gpu.ipynb` on Colab/Kaggle or a Linux CUDA host.
+- **Next Steps**: Phase 4–8 — Held-out comparison with Oracle upper bound (`E5`), utility-based routing policies (`quality-first`, `latency-first`, `cost-first`, `balanced`), ECE calibration metric, MLflow/API hardening.
