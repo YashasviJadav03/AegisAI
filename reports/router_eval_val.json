@@ -28,20 +28,20 @@
     "logistic": {
       "brier_score": 0.1538,
       "ece": 0.0193,
-      "auroc": 0.8109,
+      "auroc": 0.8107,
       "precision": 0.6577,
       "recall": 0.553,
       "reliability_bins": [
         {
-          "pred": 0.0727,
-          "true": 0.0833
+          "pred": 0.0721,
+          "true": 0.0838
         },
         {
-          "pred": 0.2772,
-          "true": 0.2917
+          "pred": 0.2766,
+          "true": 0.2897
         },
         {
-          "pred": 0.5541,
+          "pred": 0.554,
           "true": 0.6296
         },
         {
@@ -109,7 +109,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.001197,
       "mean_cost_usd": 4e-06,
-      "mean_latency_ms": 0.108
+      "mean_latency_ms": 0.114
     },
     "always_teacher": {
       "count": 300,
@@ -118,7 +118,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.034277,
       "mean_cost_usd": 0.000114,
-      "mean_latency_ms": 0.105
+      "mean_latency_ms": 0.116
     },
     "learned_router": {
       "count": 300,
@@ -127,7 +127,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.001834,
       "mean_cost_usd": 6e-06,
-      "mean_latency_ms": 0.187
+      "mean_latency_ms": 0.185
     }
   }
 }

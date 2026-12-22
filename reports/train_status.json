@@ -1,8 +1,7 @@
 {
-  "status": "training_ready_no_gpu",
-  "mlflow_run_id": "9a75db597cb2474c8fcf4061f386ca8a",
-  "reason": "GPU dependencies (torch/peft/trl/bitsandbytes) not installed in CPU env.",
-  "train_count": 1395,
-  "val_count": 300,
-  "smoke_test": true
+  "status": "completed",
+  "mlflow_run_id": "c0a3ab86ade64b79b5a7619bc5908085",
+  "train_loss": 0.8286709318106825,
+  "output_dir": "checkpoints/aegis-invoice-qlora",
+  "smoke_test": false
 }

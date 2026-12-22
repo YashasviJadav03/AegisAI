@@ -28,9 +28,9 @@
           "abstention_precision": 0.1705,
           "abstention_recall": 0.4839,
           "latency_ms": {
-            "mean": 0.555,
-            "p50": 0.367,
-            "p95": 0.759
+            "mean": 0.163,
+            "p50": 0.14,
+            "p95": 0.26
           },
           "token_usage": {
             "total_input_tokens": 10545,
@@ -69,9 +69,9 @@
             "abstention_precision": 0.0,
             "abstention_recall": 1.0,
             "latency_ms": {
-              "mean": 0.418,
-              "p50": 0.342,
-              "p95": 0.633
+              "mean": 0.164,
+              "p50": 0.122,
+              "p95": 0.241
             },
             "token_usage": {
               "total_input_tokens": 4537,
@@ -99,9 +99,9 @@
             "abstention_precision": 1.0,
             "abstention_recall": 0.4839,
             "latency_ms": {
-              "mean": 0.97,
-              "p50": 0.398,
-              "p95": 0.787
+              "mean": 0.164,
+              "p50": 0.148,
+              "p95": 0.289
             },
             "token_usage": {
               "total_input_tokens": 2505,
@@ -129,9 +129,9 @@
             "abstention_precision": 0.0,
             "abstention_recall": 1.0,
             "latency_ms": {
-              "mean": 0.432,
-              "p50": 0.379,
-              "p95": 0.767
+              "mean": 0.161,
+              "p50": 0.147,
+              "p95": 0.286
             },
             "token_usage": {
               "total_input_tokens": 3503,
@@ -161,9 +161,9 @@
             "abstention_precision": 0.0,
             "abstention_recall": 0.0,
             "latency_ms": {
-              "mean": 0.917,
-              "p50": 0.363,
-              "p95": 0.693
+              "mean": 0.155,
+              "p50": 0.147,
+              "p95": 0.269
             },
             "token_usage": {
               "total_input_tokens": 2178,
@@ -191,9 +191,9 @@
             "abstention_precision": 0.2083,
             "abstention_recall": 1.0,
             "latency_ms": {
-              "mean": 0.445,
-              "p50": 0.368,
-              "p95": 0.766
+              "mean": 0.165,
+              "p50": 0.136,
+              "p95": 0.26
             },
             "token_usage": {
               "total_input_tokens": 8367,
@@ -223,9 +223,9 @@
             "abstention_precision": 0.1705,
             "abstention_recall": 0.4839,
             "latency_ms": {
-              "mean": 0.555,
-              "p50": 0.367,
-              "p95": 0.759
+              "mean": 0.163,
+              "p50": 0.14,
+              "p95": 0.26
             },
             "token_usage": {
               "total_input_tokens": 10545,
@@ -261,9 +261,9 @@
           "abstention_precision": 0.1667,
           "abstention_recall": 0.3226,
           "latency_ms": {
-            "mean": 0.321,
-            "p50": 0.281,
-            "p95": 0.557
+            "mean": 0.115,
+            "p50": 0.1,
+            "p95": 0.146
           },
           "token_usage": {
             "total_input_tokens": 10545,
@@ -302,9 +302,9 @@
             "abstention_precision": 1.0,
             "abstention_recall": 1.0,
             "latency_ms": {
-              "mean": 0.329,
-              "p50": 0.271,
-              "p95": 0.556
+              "mean": 0.12,
+              "p50": 0.1,
+              "p95": 0.149
             },
             "token_usage": {
               "total_input_tokens": 4537,
@@ -332,9 +332,9 @@
             "abstention_precision": 0.3704,
             "abstention_recall": 0.3226,
             "latency_ms": {
-              "mean": 0.345,
-              "p50": 0.307,
-              "p95": 0.602
+              "mean": 0.115,
+              "p50": 0.102,
+              "p95": 0.155
             },
             "token_usage": {
               "total_input_tokens": 2505,
@@ -362,9 +362,9 @@
             "abstention_precision": 0.0,
             "abstention_recall": 1.0,
             "latency_ms": {
-              "mean": 0.294,
-              "p50": 0.27,
-              "p95": 0.484
+              "mean": 0.109,
+              "p50": 0.1,
+              "p95": 0.14
             },
             "token_usage": {
               "total_input_tokens": 3503,
@@ -394,9 +394,9 @@
             "abstention_precision": 0.28,
             "abstention_recall": 0.4375,
             "latency_ms": {
-              "mean": 0.284,
-              "p50": 0.26,
-              "p95": 0.47
+              "mean": 0.108,
+              "p50": 0.1,
+              "p95": 0.14
             },
             "token_usage": {
               "total_input_tokens": 2178,
@@ -424,9 +424,9 @@
             "abstention_precision": 0.0857,
             "abstention_recall": 0.2,
             "latency_ms": {
-              "mean": 0.332,
-              "p50": 0.286,
-              "p95": 0.569
+              "mean": 0.117,
+              "p50": 0.101,
+              "p95": 0.148
             },
             "token_usage": {
               "total_input_tokens": 8367,
@@ -456,9 +456,9 @@
             "abstention_precision": 0.1667,
             "abstention_recall": 0.3226,
             "latency_ms": {
-              "mean": 0.321,
-              "p50": 0.281,
-              "p95": 0.557
+              "mean": 0.115,
+              "p50": 0.1,
+              "p95": 0.146
             },
             "token_usage": {
               "total_input_tokens": 10545,
@@ -517,10 +517,10 @@
       "record_exact_match improvement -19.67pp < 5.00pp"
     ],
     "artifacts": {
-      "data_card_path": "docs\\data-card\\data_card.md",
-      "model_card_path": "docs\\model-card\\model_card.md",
-      "reproducible_config_path": "configs\\train\\default.yaml",
-      "evaluation_report_path": "reports\\eval_val.json",
+      "data_card_path": "docs/data-card/data_card.md",
+      "model_card_path": "docs/model-card/model_card.md",
+      "reproducible_config_path": "configs/train/default.yaml",
+      "evaluation_report_path": "reports/eval_val.json",
       "license_name": "Apache-2.0",
       "checkpoint_checksum": "880fca2593a25232351406a4c0675613a4fc30f04d12cad149938c570b0a50ac"
     }

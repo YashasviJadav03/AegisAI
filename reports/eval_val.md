@@ -6,8 +6,8 @@
 
 | Model | Mock? | Schema Validity | Record EM (95% CI) | Line Item F1 | Numeric Consistency | Hallucination Rate | p95 Latency (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `rule_parser` | False | 1.0000 | 0.4100 [0.4000, 0.4200] | 0.8233 | 1.0000 | 0.0000 | 0.759 |
-| `mock_small` | True | 1.0000 | 0.2133 [0.1600, 0.2870] | 0.4633 | 1.0000 | 0.1429 | 0.557 |
+| `rule_parser` | False | 1.0000 | 0.4100 [0.4000, 0.4200] | 0.8233 | 1.0000 | 0.0000 | 0.260 |
+| `mock_small` | True | 1.0000 | 0.2133 [0.1600, 0.2870] | 0.4633 | 1.0000 | 0.1429 | 0.146 |
 
 ## Challenge & Source Slices
 

@@ -59,17 +59,20 @@
 - **Next Steps**: Phase 3 — Genuine GPU QLoRA training (verify GPU availability and document blocker / Colab-Kaggle path).
 
 ## Phase 3 — Genuine GPU QLoRA Training
-- **Status**: **Blocked locally (No NVIDIA CUDA GPU)** — reproducible notebook and Linux/WSL2/Colab training guides delivered; no GPU weights fabricated.
+- **Status**: **Completed on Kaggle GPU T4 x2** (`adapter_model.safetensors` saved in `checkpoints/aegis-invoice-qlora/`).
 - **Files Changed**:
   - `notebooks/aegisai_qlora_gpu.ipynb` (new)
   - `docs/GPU_SETUP.md` (new)
   - `docs/TRAINING_GUIDE.md` (new)
+  - `reports/train_status.json` (`status=completed`, `train_loss=0.8287`)
+  - `docs/model-card/model_card.md`
 - **Commands Executed**:
-  - `.\.venv\Scripts\python.exe scripts/train_qlora.py --config configs/train/default.yaml --smoke-test` (verified `status=training_ready_no_gpu`)
-- **Tests Passed / Failed**: `ruff` 0 errors; `pytest -q` 40 passed.
-- **Actual Experiment Results**: Stopped at `training_ready_no_gpu` (`cuda_available=false`, `gpu_qlora_ready=false`).
-- **Blockers**: Local Windows host has Intel Iris Xe integrated graphics (`nvidia_smi_found=false`, `cuda_available=false`); GPU training requires running `notebooks/aegisai_qlora_gpu.ipynb` on Colab/Kaggle or a Linux CUDA host.
-- **Commit SHA**: `b58d8d8`
+  - `python scripts/train_qlora.py --config configs/train/default.yaml --smoke-test` (Kaggle T4 x2)
+  - `python scripts/train_qlora.py --config configs/train/default.yaml` (Kaggle T4 x2)
+- **Tests Passed / Failed**: `ruff` 0 errors; `pytest -q` 43 passed.
+- **Actual Experiment Results**: `status=completed`, `mlflow_run_id=c0a3ab86ade64b79b5a7619bc5908085`, `train_loss=0.8286709318106825`, `smoke_test=false`.
+- **Blockers**: Local Windows host has no CUDA GPU; `vllm` GPU serving benchmarks remain blocked locally without Linux+CUDA.
+- **Commit SHA**: `b58d8d8` (updated with Kaggle outputs)
 - **Next Steps**: Phase 4–8 — Held-out comparison with Oracle upper bound (`E5`), utility-based routing policies (`quality-first`, `latency-first`, `cost-first`, `balanced`), ECE calibration metric, MLflow/API hardening.
 
 ## Phases 4–8 — Evaluation, Utility Routing, MLOps Lifecycle, and API Hardening

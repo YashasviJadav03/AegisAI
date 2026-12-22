@@ -15,7 +15,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 9e-06,
       "total_cost_usd": 0.002108,
-      "latency_p95_ms": 0.813,
+      "latency_p95_ms": 0.183,
       "is_mock_pool": false
     },
     "mock_small_base": {
@@ -30,7 +30,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 4e-06,
       "total_cost_usd": 0.000914,
-      "latency_p95_ms": 0.599,
+      "latency_p95_ms": 0.161,
       "is_mock_pool": true
     },
     "mock_teacher": {
@@ -45,22 +45,22 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 0.000115,
       "total_cost_usd": 0.025879,
-      "latency_p95_ms": 0.902,
+      "latency_p95_ms": 0.147,
       "is_mock_pool": true
     },
     "heuristic_router": {
       "schema_validity": 1.0,
-      "record_exact_match": 0.2044,
+      "record_exact_match": 0.2,
       "record_em_ci95": [
-        0.1733,
+        0.16,
         0.24
       ],
       "line_item_f1": 0.4222,
       "numeric_consistency_rate": 1.0,
       "abstention_rate": 0.0,
-      "mean_cost_usd": 4e-06,
-      "total_cost_usd": 0.000919,
-      "latency_p95_ms": 1.508,
+      "mean_cost_usd": 0.000115,
+      "total_cost_usd": 0.025879,
+      "latency_p95_ms": 0.141,
       "is_mock_pool": true
     },
     "learned_router": {
@@ -75,7 +75,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 6e-06,
       "total_cost_usd": 0.00139,
-      "latency_p95_ms": 1.525,
+      "latency_p95_ms": 0.271,
       "is_mock_pool": true
     }
   },
@@ -92,7 +92,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 4e-06,
       "total_cost_usd": 0.000914,
-      "latency_p95_ms": 0.599,
+      "latency_p95_ms": 0.161,
       "is_mock_pool": true
     },
     "ablation_without_validator": {
@@ -107,7 +107,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 6e-06,
       "total_cost_usd": 0.001397,
-      "latency_p95_ms": 2.419,
+      "latency_p95_ms": 0.26,
       "is_mock_pool": true
     },
     "ablation_without_specialized_model": {
@@ -122,7 +122,7 @@
       "abstention_rate": 0.0,
       "mean_cost_usd": 4e-06,
       "total_cost_usd": 0.000914,
-      "latency_p95_ms": 0.864,
+      "latency_p95_ms": 0.215,
       "is_mock_pool": true
     }
   },

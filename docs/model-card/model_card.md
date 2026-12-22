@@ -7,6 +7,6 @@
 - **Supervision**: Assistant-only target token masking (`IGNORE_INDEX=-100` on system/user prompt tokens)
 
 ## Hardware & Training Status
-- **Current Environment**: CPU-only (16 GB RAM, no CUDA GPU detected).
-- **Status**: Training-ready pipeline implemented, verified with unit tests (token masking, truncation guard, teacher audit, MLflow logging). No GPU weights have been fabricated.
-- **Next Step for GPU**: Run `python scripts/train_qlora.py --config configs/train/default.yaml --smoke-test` on a 16-24 GB CUDA GPU environment with `pip install -e '.[gpu]'`.
+- **Training Environment**: Kaggle GPU T4 x2 (NF4 4-bit QLoRA, `Qwen/Qwen2.5-0.5B-Instruct`, `r=16`, `lora_alpha=32`, 2 epochs, 88 optimizer steps).
+- **Status**: **Completed** (`status=completed`, `mlflow_run_id=c0a3ab86ade64b79b5a7619bc5908085`, `train_loss=0.8287`).
+- **Saved Adapter**: `checkpoints/aegis-invoice-qlora/adapter_model.safetensors` and `adapter_config.json`.

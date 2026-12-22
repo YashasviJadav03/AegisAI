@@ -11,8 +11,8 @@
 <text x="86.1" y="272.0" font-family="sans-serif" font-size="10" fill="#0f172a">mock_small_base</text>
 <circle cx="580.0" cy="268.0" r="6" fill="#dc2626"/>
 <text x="588.0" y="272.0" font-family="sans-serif" font-size="10" fill="#0f172a">mock_teacher</text>
-<circle cx="78.1" cy="266.9" r="6" fill="#9333ea"/>
-<text x="86.1" y="270.9" font-family="sans-serif" font-size="10" fill="#0f172a">heuristic_router</text>
+<circle cx="580.0" cy="268.0" r="6" fill="#9333ea"/>
+<text x="588.0" y="272.0" font-family="sans-serif" font-size="10" fill="#0f172a">heuristic_router</text>
 <circle cx="87.1" cy="155.9" r="6" fill="#ea580c"/>
 <text x="95.1" y="159.9" font-family="sans-serif" font-size="10" fill="#0f172a">learned_router</text>
 </svg>

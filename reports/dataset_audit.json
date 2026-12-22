@@ -1,5 +1,5 @@
 {
-  "data_dir": "data\\processed",
+  "data_dir": "data/processed",
   "manifest_dataset_hash": "9202f19d0cbffbfea00b297a9cf3a0a581d3ba085bdc3da47e1f57836325aacb",
   "checksum_matches": {
     "train": true,
