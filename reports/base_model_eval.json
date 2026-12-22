@@ -1,0 +1,616 @@
+{
+  "experiment_id": "E1_base_model_zero_shot",
+  "split": "test",
+  "num_evaluated": 10,
+  "provenance": {
+    "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "model_revision": "main",
+    "adapter_id": null,
+    "backend": "transformers_cpu",
+    "device": "cpu",
+    "quantization_mode": "none",
+    "execution_mode": "real",
+    "generation_params": {
+      "temperature": 0.0,
+      "max_tokens": 256,
+      "seed": 42
+    }
+  },
+  "metrics": {
+    "overall": {
+      "count": 10,
+      "schema_validity": 0.0,
+      "record_exact_match": 0.0,
+      "macro_field_exact_match": 0.0,
+      "per_field_exact_match": {
+        "invoice_number": 0.0,
+        "issue_date": 0.0,
+        "currency": 0.0,
+        "vendor_name": 0.0,
+        "subtotal_minor": 0.0,
+        "tax_minor": 0.0,
+        "total_minor": 0.0,
+        "status": 0.0
+      },
+      "line_item_f1": 0.0,
+      "numeric_consistency_rate": 0.0,
+      "missing_field_hallucination_rate": 0.0,
+      "abstention_precision": 1.0,
+      "abstention_recall": 0.0,
+      "latency_ms": {
+        "mean": 12946.86,
+        "p50": 12946.86,
+        "p95": 12946.86
+      },
+      "token_usage": {
+        "total_input_tokens": 2655,
+        "total_output_tokens": 1640
+      }
+    },
+    "confidence_intervals_95": {
+      "record_exact_match": [
+        0.0,
+        0.0
+      ],
+      "schema_validity": [
+        0.0,
+        0.0
+      ]
+    },
+    "by_difficulty": {
+      "easy": {
+        "count": 3,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 1.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 832,
+          "total_output_tokens": 623
+        }
+      },
+      "hard": {
+        "count": 1,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 0.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 296,
+          "total_output_tokens": 186
+        }
+      },
+      "medium": {
+        "count": 6,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 1.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 1527,
+          "total_output_tokens": 831
+        }
+      }
+    },
+    "by_missing_field_slice": {
+      "has_missing_fields": {
+        "count": 2,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 1.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 468,
+          "total_output_tokens": 280
+        }
+      },
+      "complete_fields": {
+        "count": 8,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 0.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 2187,
+          "total_output_tokens": 1360
+        }
+      }
+    },
+    "by_source": {
+      "synthetic_v1": {
+        "count": 10,
+        "schema_validity": 0.0,
+        "record_exact_match": 0.0,
+        "macro_field_exact_match": 0.0,
+        "per_field_exact_match": {
+          "invoice_number": 0.0,
+          "issue_date": 0.0,
+          "currency": 0.0,
+          "vendor_name": 0.0,
+          "subtotal_minor": 0.0,
+          "tax_minor": 0.0,
+          "total_minor": 0.0,
+          "status": 0.0
+        },
+        "line_item_f1": 0.0,
+        "numeric_consistency_rate": 0.0,
+        "missing_field_hallucination_rate": 0.0,
+        "abstention_precision": 1.0,
+        "abstention_recall": 0.0,
+        "latency_ms": {
+          "mean": 12946.86,
+          "p50": 12946.86,
+          "p95": 12946.86
+        },
+        "token_usage": {
+          "total_input_tokens": 2655,
+          "total_output_tokens": 1640
+        }
+      }
+    }
+  },
+  "raw_predictions": [
+    {
+      "example_id": "syn_00005",
+      "difficulty": "hard",
+      "raw_prediction": "{\"invoice_number\": \"INV-1005\", \"total_due\": 536.68, \"tax_amount\": 48.56, \"subtotal\": 485.62, \"items\": [{\"product_name\": \"usb-c cable\", \"quantity\": 2, \"unit_price\": 12.75, \"amount\": 25.5}, {\"product_name\": \"standing mat\", \"quantity\": 4, \"unit_price\": 45.25, \"amount\": 181.0}, {\"product_name\": \"ergonomic mouse\", \"quantity\": 8, \"unit_price\": 34.89, \"amount\": 279.12}], \"date_issued\": \"2025-06-16\", \"billed_by\": \"Summit Stationery\"}",
+      "reference_output": {
+        "invoice_number": "INV-1005",
+        "issue_date": "2025-06-16",
+        "currency": "GBP",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "usb-c cable",
+            "quantity": 2,
+            "unit_price_minor": 1275,
+            "amount_minor": 2550
+          },
+          {
+            "description": "standing mat",
+            "quantity": 4,
+            "unit_price_minor": 4525,
+            "amount_minor": 18100
+          },
+          {
+            "description": "ergonomic mouse",
+            "quantity": 8,
+            "unit_price_minor": 3489,
+            "amount_minor": 27912
+          }
+        ],
+        "subtotal_minor": 48562,
+        "tax_minor": 4856,
+        "total_minor": 53668,
+        "status": "invalid",
+        "warnings": [
+          "ARITHMETIC_MISMATCH"
+        ]
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 296,
+      "output_tokens": 186
+    },
+    {
+      "example_id": "syn_00029",
+      "difficulty": "easy",
+      "raw_prediction": "{\n    \"invoice_number\": \"INV-1029\",\n    \"date\": \"2026-06-06\",\n    \"vendor\": \"Summit Stationery\",\n    \"items\": [\n        {\n            \"item_name\": \"Pens\",\n            \"quantity\": 3,\n            \"price_per_item\": 2.00,\n            \"total_price\": 6.00\n        },\n        {\n            \"item_name\": \"Notebooks\",\n            \"quantity\": 1,\n            \"price_per_item\": 4.25,\n            \"total_price\": 4.25\n        },\n        {\n            \"item_name\": \"Ergonomic Mouse\",\n            \"quantity\": 7,\n            \"price_per_item\": 35.49,\n            \"total_price\": 25.43\n        },\n        {\n            \"item_name\": \"Subtotal\",\n            \"quantity\": 0,\n            \"price_per_item\": 0,\n            \"total_price\": 0\n        },\n        {\n            \"item_name\": \"Tax\",\n            \"quantity\": 0,\n            \"price_per_item\": 0,\n            \"total_price\": 0\n        },\n        {\n            \"item",
+      "reference_output": {
+        "invoice_number": "INV-1029",
+        "issue_date": "2026-06-06",
+        "currency": "CAD",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "pens",
+            "quantity": 3,
+            "unit_price_minor": 200,
+            "amount_minor": 600
+          },
+          {
+            "description": "notebooks",
+            "quantity": 1,
+            "unit_price_minor": 425,
+            "amount_minor": 425
+          },
+          {
+            "description": "ergonomic mouse",
+            "quantity": 7,
+            "unit_price_minor": 3549,
+            "amount_minor": 24843
+          }
+        ],
+        "subtotal_minor": 25868,
+        "tax_minor": 2587,
+        "total_minor": 28455,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 242,
+      "output_tokens": 256
+    },
+    {
+      "example_id": "syn_00053",
+      "difficulty": "easy",
+      "raw_prediction": "{\"invoice_number\": \"INV-1053\", \"currency\": \"GBP\", \"items\": [{\"item_name\": \"ergonomic mouse\", \"quantity\": 2, \"unit_price\": 35.24, \"amount\": 70.48}, {\"item_name\": \"label roll\", \"quantity\": 4, \"unit_price\": 7.00, \"amount\": 28.00}, {\"item_name\": \"standing mat\", \"quantity\": 2, \"unit_price\": 45.25, \"amount\": 90.50}, {\"item_name\": \"pens\", \"quantity\": 4, \"unit_price\": 1.75, \"amount\": 7.00}], \"subtotal\": 195.98, \"tax_amount\": 0, \"total\": 195.98}",
+      "reference_output": {
+        "invoice_number": "INV-1053",
+        "issue_date": "2026-03-30",
+        "currency": "GBP",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "ergonomic mouse",
+            "quantity": 2,
+            "unit_price_minor": 3524,
+            "amount_minor": 7048
+          },
+          {
+            "description": "label roll",
+            "quantity": 4,
+            "unit_price_minor": 700,
+            "amount_minor": 2800
+          },
+          {
+            "description": "standing mat",
+            "quantity": 2,
+            "unit_price_minor": 4525,
+            "amount_minor": 9050
+          },
+          {
+            "description": "pens",
+            "quantity": 4,
+            "unit_price_minor": 175,
+            "amount_minor": 700
+          }
+        ],
+        "subtotal_minor": 19598,
+        "tax_minor": 0,
+        "total_minor": 19598,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 314,
+      "output_tokens": 189
+    },
+    {
+      "example_id": "syn_00077",
+      "difficulty": "medium",
+      "raw_prediction": "{\n  \"invoice_number\": \"INV123\",\n  \"vendor_name\": \"Summit Stationery\",\n  \"currency\": \"GBP\",\n  \"items\": [\n    {\n      \"item_name\": \"Notebooks\",\n      \"quantity\": 1,\n      \"unit_price\": 4.50,\n      \"amount\": 4.50\n    },\n    {\n      \"item_name\": \"Standing Mat\",\n      \"quantity\": 1,\n      \"unit_price\": 45.50,\n      \"amount\": 45.50\n    },\n    {\n      \"item_name\": \"Subtotal\",\n      \"quantity\": 1,\n      \"unit_price\": 0,\n      \"amount\": 0\n    },\n    {\n      \"item_name\": \"Tax\",\n      \"quantity\": 1,\n      \"unit_price\": 2.50,\n      \"amount\": 2.50\n    },\n    {\n      \"item_name\": \"Total\",\n      \"quantity\": 1,\n      \"unit_price\": 0,\n      \"amount\": 0\n    }\n  ],\n  \"tax_amount\": 2.50,\n  \"grand_total\": 52.50\n}",
+      "reference_output": {
+        "invoice_number": null,
+        "issue_date": null,
+        "currency": "GBP",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "notebooks",
+            "quantity": 1,
+            "unit_price_minor": 450,
+            "amount_minor": 450
+          },
+          {
+            "description": "standing mat",
+            "quantity": 1,
+            "unit_price_minor": 4550,
+            "amount_minor": 4550
+          }
+        ],
+        "subtotal_minor": 5000,
+        "tax_minor": 250,
+        "total_minor": 5250,
+        "status": "ok",
+        "warnings": [
+          "MISSING_ISSUE_DATE",
+          "MISSING_INVOICE_NUMBER"
+        ]
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 240,
+      "output_tokens": 255
+    },
+    {
+      "example_id": "syn_00101",
+      "difficulty": "medium",
+      "raw_prediction": "{\"invoice_number\": \"INV-1101\", \"total_due\": 758.74, \"tax_amount\": 115.74, \"subtotal\": 643.00, \"items\": [{\"description\": \"Desk Lamp\", \"quantity\": 5, \"unit_price\": 28.40, \"amount\": 142.0}, {\"description\": \"Standing Mat\", \"quantity\": 4, \"unit_price\": 45.25, \"amount\": 181.0}, {\"description\": \"USB-C Cable\", \"quantity\": 5, \"unit_price\": 12.40, \"amount\": 62.0}, {\"description\": \"Toner Cartridge\", \"quantity\": 4, \"unit_price\": 64.50, \"amount\": 258.0}], \"date_issued\": \"2026-03-25\", \"billed_by\": \"Summit Stationery\", \"ref_invoice\": \"INV-1101\"}",
+      "reference_output": {
+        "invoice_number": "INV-1101",
+        "issue_date": "2026-03-25",
+        "currency": "USD",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "desk lamp",
+            "quantity": 5,
+            "unit_price_minor": 2840,
+            "amount_minor": 14200
+          },
+          {
+            "description": "standing mat",
+            "quantity": 4,
+            "unit_price_minor": 4525,
+            "amount_minor": 18100
+          },
+          {
+            "description": "usb-c cable",
+            "quantity": 5,
+            "unit_price_minor": 1240,
+            "amount_minor": 6200
+          },
+          {
+            "description": "toner cartridge",
+            "quantity": 4,
+            "unit_price_minor": 6450,
+            "amount_minor": 25800
+          }
+        ],
+        "subtotal_minor": 64300,
+        "tax_minor": 11574,
+        "total_minor": 75874,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 323,
+      "output_tokens": 230
+    },
+    {
+      "example_id": "syn_00125",
+      "difficulty": "medium",
+      "raw_prediction": "{\n  \"invoice_number\": \"INV-1125\",\n  \"currency\": \"CAD\",\n  \"items\": [\n    {\n      \"item_name\": \"ergonomic mouse\",\n      \"quantity\": 7,\n      \"unit_price\": 35.49,\n      \"amount\": 248.43\n    },\n    {\n      \"item_name\": \"desk lamp\",\n      \"quantity\": 1,\n      \"unit_price\": 28.40,\n      \"amount\": 28.40\n    }\n  ],\n  \"subtotal\": 276.83,\n  \"tax_amount\": 0,\n  \"total\": 276.83\n}",
+      "reference_output": {
+        "invoice_number": "INV-1125",
+        "issue_date": "2025-04-21",
+        "currency": "CAD",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "ergonomic mouse",
+            "quantity": 7,
+            "unit_price_minor": 3549,
+            "amount_minor": 24843
+          },
+          {
+            "description": "desk lamp",
+            "quantity": 1,
+            "unit_price_minor": 2840,
+            "amount_minor": 2840
+          }
+        ],
+        "subtotal_minor": 27683,
+        "tax_minor": 0,
+        "total_minor": 27683,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 271,
+      "output_tokens": 150
+    },
+    {
+      "example_id": "syn_00149",
+      "difficulty": "medium",
+      "raw_prediction": "{\"invoice_number\": \"INV-1149\", \"date\": \"2026-07-07\", \"currency_code\": \"EUR\", \"total_amount\": 50.82, \"tax_amount\": 4.62, \"sub_total\": 46.2, \"minor_unit\": 1}",
+      "reference_output": {
+        "invoice_number": "INV-1149",
+        "issue_date": "2026-07-07",
+        "currency": "EUR",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "printer paper ream",
+            "quantity": 5,
+            "unit_price_minor": 924,
+            "amount_minor": 4620
+          }
+        ],
+        "subtotal_minor": 4620,
+        "tax_minor": 462,
+        "total_minor": 5082,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 227,
+      "output_tokens": 73
+    },
+    {
+      "example_id": "syn_00173",
+      "difficulty": "medium",
+      "raw_prediction": "{\"invoice_number\": \"INV-1173\", \"total_amount\": 169.26}",
+      "reference_output": {
+        "invoice_number": "INV-1173",
+        "issue_date": null,
+        "currency": "AUD",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "desk lamp",
+            "quantity": 5,
+            "unit_price_minor": 2840,
+            "amount_minor": 14200
+          },
+          {
+            "description": "shipping box",
+            "quantity": 6,
+            "unit_price_minor": 320,
+            "amount_minor": 1920
+          }
+        ],
+        "subtotal_minor": 16120,
+        "tax_minor": 806,
+        "total_minor": 16926,
+        "status": "ok",
+        "warnings": [
+          "MISSING_ISSUE_DATE"
+        ]
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 228,
+      "output_tokens": 25
+    },
+    {
+      "example_id": "syn_00197",
+      "difficulty": "medium",
+      "raw_prediction": "{\n    \"invoice_number\": \"INV-1197\",\n    \"date\": \"2026-10-06\",\n    \"currency\": \"INR\",\n    \"total_amount\": 42.63,\n    \"shipping_total\": 25.26,\n    \"tax_amount\": 2.03,\n    \"sub_total\": 42.63,\n    \"minor_units\": 2526\n}",
+      "reference_output": {
+        "invoice_number": "INV-1197",
+        "issue_date": "2026-10-06",
+        "currency": "INR",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "shipping box",
+            "quantity": 8,
+            "unit_price_minor": 345,
+            "amount_minor": 2760
+          },
+          {
+            "description": "label roll",
+            "quantity": 2,
+            "unit_price_minor": 650,
+            "amount_minor": 1300
+          }
+        ],
+        "subtotal_minor": 4060,
+        "tax_minor": 203,
+        "total_minor": 4263,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 238,
+      "output_tokens": 98
+    },
+    {
+      "example_id": "syn_00221",
+      "difficulty": "easy",
+      "raw_prediction": "{\n  \"invoice_number\": \"INV-1221\",\n  \"currency\": \"INR\",\n  \"items\": [\n    {\n      \"item_name\": \"ergonomic mouse\",\n      \"quantity\": 1,\n      \"unit_price\": 35.24,\n      \"amount\": 35.24\n    },\n    {\n      \"item_name\": \"hdmi adapter\",\n      \"quantity\": 7,\n      \"unit_price\": 15.25,\n      \"amount\": 106.75\n    },\n    {\n      \"item_name\": \"subtotal\",\n      \"quantity\": 1,\n      \"unit_price\": 0,\n      \"amount\": 0\n    }\n  ],\n  \"tax_amount\": 7.10,\n  \"total_amount\": 149.09\n}",
+      "reference_output": {
+        "invoice_number": "INV-1221",
+        "issue_date": "2025-09-11",
+        "currency": "INR",
+        "vendor_name": "Summit Stationery",
+        "line_items": [
+          {
+            "description": "ergonomic mouse",
+            "quantity": 1,
+            "unit_price_minor": 3524,
+            "amount_minor": 3524
+          },
+          {
+            "description": "hdmi adapter",
+            "quantity": 7,
+            "unit_price_minor": 1525,
+            "amount_minor": 10675
+          }
+        ],
+        "subtotal_minor": 14199,
+        "tax_minor": 710,
+        "total_minor": 14909,
+        "status": "ok",
+        "warnings": []
+      },
+      "latency_ms": 12946.86,
+      "input_tokens": 276,
+      "output_tokens": 178
+    }
+  ]
+}

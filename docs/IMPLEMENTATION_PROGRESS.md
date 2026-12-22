@@ -36,4 +36,23 @@
   - `dataset_audit.py`: `passed=True`, `leakage_free=True`, `total_issues=0`; all 3 split SHA-256 checksums (`train=1395`, `val=300`, `test=225`) match `data/processed/manifest.json`.
   - `prepare_sft_data.py`: exported `1,395` train and `300` val chat-format SFT records (`test` excluded).
 - **Blockers**: None.
+- **Commit SHA**: `b1cb2d5`
 - **Next Steps**: Phase 2 — Real base model inference backend abstraction, provenance, and baseline run.
+
+## Phase 2 — Real Base Model Inference
+- **Status**: Completed (CPU backend verified on `Qwen/Qwen2.5-0.5B-Instruct`; GPU/vLLM backends blocked locally without CUDA)
+- **Files Changed**:
+  - `src/aegis/models/{base,mock,rule_parser,transformers_adapter,peft_adapter}.py`
+  - `scripts/run_base_inference.py`
+  - `reports/base_model_eval.json`
+  - `tests/unit/test_model_provenance.py`
+- **Commands Executed**:
+  - `.\.venv\Scripts\pip.exe install -e ".[cpu-llm]"`
+  - `.\.venv\Scripts\python.exe scripts/run_base_inference.py --model-id Qwen/Qwen2.5-0.5B-Instruct --split test --limit 10 --output-json reports/base_model_eval.json`
+  - `.\.venv\Scripts\ruff.exe check src tests scripts`
+  - `.\.venv\Scripts\pytest.exe -q`
+- **Tests Passed / Failed**: 40 passed, 0 failed (`ruff` 0 errors).
+- **Actual Experiment Results**:
+  - Genuine zero-shot CPU inference (`Qwen/Qwen2.5-0.5B-Instruct`, `backend=transformers_cpu`, `execution_mode=real`, `n=10` from `test.jsonl`): `schema_validity=0.0`, `record_exact_match=0.0`, `mean_latency_ms=12946.86`, `input_tokens=2655`, `output_tokens=1640` (raw predictions saved in `reports/base_model_eval.json`).
+- **Blockers**: No local NVIDIA CUDA GPU for `transformers_gpu`, `transformers_quantized` (4-bit/8-bit), or `vllm`.
+- **Next Steps**: Phase 3 — Genuine GPU QLoRA training (verify GPU availability and document blocker / Colab-Kaggle path).

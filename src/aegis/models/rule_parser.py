@@ -15,7 +15,13 @@ from aegis.data.schemas import (
     WarningCode,
 )
 from aegis.data.validators import check_arithmetic_consistency
-from aegis.models.base import ModelAdapter, ModelRequest, ModelResponse, TokenUsage
+from aegis.models.base import (
+    InferenceProvenance,
+    ModelAdapter,
+    ModelRequest,
+    ModelResponse,
+    TokenUsage,
+)
 
 
 def _to_minor(amount_str: str) -> int | None:
@@ -173,5 +179,14 @@ class RuleParserAdapter(ModelAdapter):
             latency_ms=round(latency_ms, 3),
             model_revision=self.model_revision,
             is_mock=False,
+            provenance=InferenceProvenance(
+                model_id=self.model_id,
+                model_revision=self.model_revision,
+                backend="rule_parser",
+                device="cpu",
+                quantization_mode="none",
+                execution_mode="real",
+                generation_params={"seed": request.seed},
+            ),
             raw_metadata={"adapter": "RuleParserAdapter"},
         )

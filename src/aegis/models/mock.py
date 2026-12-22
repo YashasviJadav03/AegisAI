@@ -14,7 +14,13 @@ from aegis.data.schemas import (
     LineItem,
     WarningCode,
 )
-from aegis.models.base import ModelAdapter, ModelRequest, ModelResponse, TokenUsage
+from aegis.models.base import (
+    InferenceProvenance,
+    ModelAdapter,
+    ModelRequest,
+    ModelResponse,
+    TokenUsage,
+)
 
 
 def _to_minor(amount_str: str) -> int | None:
@@ -126,5 +132,18 @@ class MockModelAdapter(ModelAdapter):
             latency_ms=round(latency_ms, 3),
             model_revision=self.model_revision,
             is_mock=True,
+            provenance=InferenceProvenance(
+                model_id=self.model_id,
+                model_revision=self.model_revision,
+                backend="mock",
+                device="cpu",
+                quantization_mode="none",
+                execution_mode="simulated",
+                generation_params={
+                    "temperature": request.temperature,
+                    "max_tokens": request.max_tokens,
+                    "seed": request.seed,
+                },
+            ),
             raw_metadata={"adapter": "MockModelAdapter"},
         )

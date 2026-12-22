@@ -1,9 +1,9 @@
-"""Base model adapter contract: generate(request) -> text, usage, latency, model_revision."""
+"""Base model adapter contract: generate(request) -> text, usage, latency, provenance."""
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -17,6 +17,19 @@ class TokenUsage(BaseModel):
     @property
     def total_tokens(self) -> int:
         return self.input_tokens + self.output_tokens
+
+
+class InferenceProvenance(BaseModel):
+    """Explicit backend and execution provenance for every model response."""
+
+    model_id: str
+    model_revision: str
+    adapter_id: str | None = None
+    backend: str
+    device: str = "cpu"
+    quantization_mode: str = "none"
+    execution_mode: Literal["real", "simulated"]
+    generation_params: dict[str, Any] = Field(default_factory=dict)
 
 
 class ModelRequest(BaseModel):
@@ -38,11 +51,12 @@ class ModelResponse(BaseModel):
     latency_ms: float = Field(..., ge=0.0)
     model_revision: str
     is_mock: bool = False
+    provenance: InferenceProvenance | None = None
     raw_metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class ModelAdapter(ABC):
-    """Abstract interface for mock, Transformers, vLLM HTTP, and teacher adapters."""
+    """Abstract interface for mock, Transformers, PEFT, vLLM HTTP, and teacher adapters."""
 
     model_id: str
     model_revision: str
@@ -50,6 +64,10 @@ class ModelAdapter(ABC):
     @abstractmethod
     def generate(self, request: ModelRequest) -> ModelResponse:
         """Generate structured extraction text for a given request."""
+
+    def generate_batch(self, requests: list[ModelRequest]) -> list[ModelResponse]:
+        """Generate responses for a batch of requests (sequential default)."""
+        return [self.generate(req) for req in requests]
 
     def health(self) -> dict[str, Any]:
         """Return adapter readiness and revision metadata."""
