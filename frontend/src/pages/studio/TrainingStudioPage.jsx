@@ -43,15 +43,32 @@ export default function TrainingStudioPage() {
               <p className="text-[#94A3B8]">
                 MLflow Run ID: <span className="text-[#F1F5F9]">{trainStatus.mlflow_run_id}</span>
               </p>
-              <p className="text-[#94A3B8]">
-                Train / Val Count:{" "}
-                <span className="text-[#F1F5F9]">
-                  {trainStatus.train_count} / {trainStatus.val_count}
-                </span>
-              </p>
-              <p className="text-[#94A3B8]">
-                Reason: <span className="text-[#F1F5F9]">{trainStatus.reason}</span>
-              </p>
+              {trainStatus.train_loss != null && (
+                <p className="text-[#94A3B8]">
+                  Train Loss:{" "}
+                  <span className="text-[#10B981]">
+                    {Number(trainStatus.train_loss).toFixed(4)}
+                  </span>
+                </p>
+              )}
+              {trainStatus.output_dir && (
+                <p className="text-[#94A3B8]">
+                  Output Dir: <span className="text-[#F1F5F9]">{trainStatus.output_dir}</span>
+                </p>
+              )}
+              {trainStatus.train_count != null && (
+                <p className="text-[#94A3B8]">
+                  Train / Val Count:{" "}
+                  <span className="text-[#F1F5F9]">
+                    {trainStatus.train_count} / {trainStatus.val_count}
+                  </span>
+                </p>
+              )}
+              {trainStatus.reason && (
+                <p className="text-[#94A3B8]">
+                  Reason: <span className="text-[#F1F5F9]">{trainStatus.reason}</span>
+                </p>
+              )}
             </div>
           ) : (
             <div className="mt-3">

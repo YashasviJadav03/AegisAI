@@ -24,8 +24,10 @@ from aegis.api.schemas import (
     ReadyResponse,
 )
 from aegis.config import AppSettings, load_yaml_config
-from aegis.data.manifest import read_jsonl
+from aegis.data.generator import generate_challenge_records, generate_synthetic_records
+from aegis.data.manifest import build_manifest, read_jsonl, write_jsonl
 from aegis.data.schemas import InvoiceExtraction
+from aegis.data.splitting import deduplicate_records, group_split_records
 from aegis.data.validators import check_arithmetic_consistency, validate_extraction_text
 from aegis.models.base import ModelRequest
 from aegis.models.mock import MockModelAdapter
@@ -73,6 +75,27 @@ def _build_candidates(cfg: AppSettings) -> list[CandidateModelSpec]:
             model_idx=1,
         ),
     ]
+
+
+def _bootstrap_dataset(data_dir: Path) -> None:
+    """Generate deterministic dataset splits if missing (e.g. fresh hosted Render container)."""
+    data_dir.mkdir(parents=True, exist_ok=True)
+    synthetic = generate_synthetic_records(num_synthetic=1800, seed=42, generator_version="1.0.0")
+    challenge = generate_challenge_records(num_challenge=120, seed=42, generator_version="1.0.0")
+    kept, excluded = deduplicate_records(synthetic + challenge, near_dup_threshold=0.90)
+    splits = group_split_records(kept, train_ratio=0.70, val_ratio=0.15, test_ratio=0.15)
+    split_hashes = {
+        name: write_jsonl(recs, data_dir / f"{name}.jsonl") for name, recs in splits.items()
+    }
+    manifest = build_manifest(
+        splits=splits,
+        split_hashes=split_hashes,
+        excluded_records=excluded,
+        seed=42,
+        generator_version="1.0.0",
+        schema_version="1.0.0",
+    )
+    (data_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
 
 def create_app(
@@ -353,6 +376,8 @@ def create_app(
     @application.get("/v1/dataset/overview")
     def dataset_overview() -> dict[str, Any]:
         manifest_path = data_dir / "manifest.json"
+        if not manifest_path.exists() and data_dir == Path("data/processed"):
+            _bootstrap_dataset(data_dir)
         if not manifest_path.exists():
             return {"available": False}
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -372,6 +397,8 @@ def create_app(
                 detail="Split must be 'train' or 'val'.",
             )
         split_path = data_dir / f"{split}.jsonl"
+        if not split_path.exists() and data_dir == Path("data/processed"):
+            _bootstrap_dataset(data_dir)
         if not split_path.exists():
             return {"split": split, "samples": [], "available": False}
         records = read_jsonl(split_path)[: max(1, min(limit, 25))]
@@ -512,6 +539,37 @@ def create_app(
                     )
         except Exception:
             runs_list = []
+
+        if not runs_list:
+            ts_path = reports_dir / "train_status.json"
+            tcfg_path = Path("configs/train/default.yaml")
+            if ts_path.exists():
+                ts = json.loads(ts_path.read_text(encoding="utf-8"))
+                tcfg = load_yaml_config(tcfg_path) if tcfg_path.exists() else {}
+                lora_cfg = tcfg.get("lora", {})
+                tr_cfg = tcfg.get("training", {})
+                run_status = (
+                    "FINISHED"
+                    if ts.get("status") == "completed"
+                    else str(ts.get("status", ""))
+                )
+                base_id = tcfg.get("base_model_id", "Qwen/Qwen2.5-0.5B-Instruct")
+                runs_list.append(
+                    {
+                        "run_id": str(ts.get("mlflow_run_id", "")),
+                        "status": run_status,
+                        "experiment_id": "aegisai-qlora-sft",
+                        "params": {
+                            "base_model_id": base_id,
+                            "lora_r": lora_cfg.get("r", 16),
+                            "learning_rate": tr_cfg.get("learning_rate", 2e-4),
+                            "cuda_available": ts.get("status") == "completed",
+                        },
+                        "metrics": (
+                            {"train_loss": ts["train_loss"]} if "train_loss" in ts else {}
+                        ),
+                    }
+                )
         return {
             "mlflow_runs": runs_list,
             "training_controls_enabled": False,
