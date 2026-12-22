@@ -18,6 +18,7 @@ export default function InferencePlaygroundPage() {
   const [qualityThreshold, setQualityThreshold] = useState(0.85);
   const [maxLatencyMs, setMaxLatencyMs] = useState(5000);
   const [maxCostUsd, setMaxCostUsd] = useState(0.05);
+  const [policyMode, setPolicyMode] = useState("balanced");
   const [outputTab, setOutputTab] = useState("formatted");
 
   const addRecentRequestId = useStudioStore((s) => s.addRecentRequestId);
@@ -36,7 +37,8 @@ export default function InferencePlaygroundPage() {
         policy: {
           quality_threshold: Number(qualityThreshold),
           max_latency_ms: Number(maxLatencyMs),
-          max_cost_usd: Number(maxCostUsd)
+          max_cost_usd: Number(maxCostUsd),
+          policy_mode: policyMode
         }
       },
       {
@@ -111,7 +113,20 @@ export default function InferencePlaygroundPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-2">
+                <label className="text-xs text-[#94A3B8]">
+                  Policy Mode
+                  <select
+                    value={policyMode}
+                    onChange={(e) => setPolicyMode(e.target.value)}
+                    className="mt-1 w-full rounded border border-slate-800 bg-[#111827] px-2 py-1.5 font-mono text-xs text-[#F1F5F9]"
+                  >
+                    <option value="balanced">balanced</option>
+                    <option value="quality_first">quality_first</option>
+                    <option value="latency_first">latency_first</option>
+                    <option value="cost_first">cost_first</option>
+                  </select>
+                </label>
                 <label className="text-xs text-[#94A3B8]">
                   Max Latency (ms)
                   <input

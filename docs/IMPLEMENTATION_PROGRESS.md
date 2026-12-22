@@ -87,4 +87,19 @@
 - **Tests Passed / Failed**: 43 passed, 0 failed (`ruff` 0 errors).
 - **Actual Experiment Results**: `xgboost_calibrated` on `val` (`900` rows): `brier_score=0.0113`, `ece=0.0084`, `auroc=0.9956`.
 - **Blockers**: Phase 6 vLLM GPU serving & quantization benchmarks require Linux + NVIDIA CUDA GPU (`vllm_ready=false`).
+- **Commit SHA**: `5975b78`
 - **Next Steps**: Phases 9–12 — Release engineering docs (`CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`), GPU verification CI workflow, and comprehensive architecture/experiment reports.
+
+## Phases 9–12 — Frontend Policy Mode, Release Engineering, and Documentation
+- **Status**: Completed (CPU/hosted deliverables verified; GPU verification workflow & demo video require GPU host)
+- **Files Changed**:
+  - `frontend/src/pages/studio/InferencePlaygroundPage.jsx` (`policy_mode` selector)
+  - `.github/workflows/gpu-verify.yml` (manual `workflow_dispatch` GPU smoke workflow)
+  - `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`
+  - `docs/{ARCHITECTURE,EXPERIMENT_REPORT,KNOWN_LIMITATIONS}.md`
+- **Commands Executed**:
+  - `cd frontend && npm run build`
+  - `.\.venv\Scripts\ruff.exe check src tests scripts`
+  - `.\.venv\Scripts\pytest.exe -q`
+- **Tests Passed / Failed**: 43 passed, 0 failed (`ruff` 0 errors, `vite build` 2,592 modules).
+- **Blockers**: Genuine GPU QLoRA fine-tuning, vLLM GPU serving, and live GPU demo recording remain blocked locally by absence of an NVIDIA CUDA GPU.

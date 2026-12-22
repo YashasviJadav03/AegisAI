@@ -1,0 +1,22 @@
+name: AegisAI GPU Verification (Manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gpu-smoke:
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install GPU dependencies
+        run: |
+          pip install -e ".[gpu]"
+          python scripts/diagnose_env.py
+      - name: Generate data and run 20-step QLoRA smoke test
+        run: |
+          python scripts/generate_data.py --config configs/data/default.yaml
+          python scripts/validate_dataset.py
+          python scripts/train_qlora.py --config configs/train/default.yaml --smoke-test
