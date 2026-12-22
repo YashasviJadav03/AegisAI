@@ -6,6 +6,7 @@
   "classifier_comparison": {
     "heuristic": {
       "brier_score": 0.4271,
+      "ece": 0.4638,
       "auroc": 0.5565,
       "precision": 0.294,
       "recall": 1.0,
@@ -26,6 +27,7 @@
     },
     "logistic": {
       "brier_score": 0.1538,
+      "ece": 0.0193,
       "auroc": 0.8109,
       "precision": 0.6577,
       "recall": 0.553,
@@ -50,6 +52,7 @@
     },
     "xgboost_uncalibrated": {
       "brier_score": 0.0254,
+      "ece": 0.0658,
       "auroc": 0.9993,
       "precision": 0.9225,
       "recall": 0.9924,
@@ -74,6 +77,7 @@
     },
     "xgboost_calibrated": {
       "brier_score": 0.0113,
+      "ece": 0.0084,
       "auroc": 0.9956,
       "precision": 0.9699,
       "recall": 0.9773,
@@ -105,7 +109,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.001197,
       "mean_cost_usd": 4e-06,
-      "mean_latency_ms": 0.431
+      "mean_latency_ms": 0.108
     },
     "always_teacher": {
       "count": 300,
@@ -114,7 +118,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.034277,
       "mean_cost_usd": 0.000114,
-      "mean_latency_ms": 0.329
+      "mean_latency_ms": 0.105
     },
     "learned_router": {
       "count": 300,
@@ -123,7 +127,7 @@
       "abstention_rate": 0.0,
       "total_cost_usd": 0.001834,
       "mean_cost_usd": 6e-06,
-      "mean_latency_ms": 0.608
+      "mean_latency_ms": 0.187
     }
   }
 }

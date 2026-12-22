@@ -4,10 +4,20 @@ from __future__ import annotations
 
 import hashlib
 import json
+from enum import Enum
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel
+
+
+class ModelLifecycleState(str, Enum):
+    """Registry lifecycle states per MLOps governance."""
+
+    EXPERIMENTAL = "experimental"
+    VALIDATED = "validated"
+    APPROVED = "approved"
+    DEPRECATED = "deprecated"
 
 
 class ReleaseGateThresholds(BaseModel):

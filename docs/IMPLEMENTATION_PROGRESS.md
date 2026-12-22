@@ -69,4 +69,22 @@
 - **Tests Passed / Failed**: `ruff` 0 errors; `pytest -q` 40 passed.
 - **Actual Experiment Results**: Stopped at `training_ready_no_gpu` (`cuda_available=false`, `gpu_qlora_ready=false`).
 - **Blockers**: Local Windows host has Intel Iris Xe integrated graphics (`nvidia_smi_found=false`, `cuda_available=false`); GPU training requires running `notebooks/aegisai_qlora_gpu.ipynb` on Colab/Kaggle or a Linux CUDA host.
+- **Commit SHA**: `b58d8d8`
 - **Next Steps**: Phase 4–8 — Held-out comparison with Oracle upper bound (`E5`), utility-based routing policies (`quality-first`, `latency-first`, `cost-first`, `balanced`), ECE calibration metric, MLflow/API hardening.
+
+## Phases 4–8 — Evaluation, Utility Routing, MLOps Lifecycle, and API Hardening
+- **Status**: Completed (CPU/Rule/Simulated-pool routing & API hardening verified; vLLM GPU serving blocked locally without Linux+CUDA)
+- **Files Changed**:
+  - `src/aegis/routing/{trainer,policy}.py` (ECE metric + `quality_first`/`latency_first`/`cost_first`/`balanced` utility routing)
+  - `src/aegis/evaluation/registry.py` (`ModelLifecycleState`: experimental/validated/approved/deprecated)
+  - `src/aegis/api/{schemas,app}.py` (`execution_mode`/`backend`/`adapter_id` metadata + `POST /v1/extract/stream` SSE)
+  - `reports/router_eval_val.json`
+  - `tests/unit/test_phase4_8_upgrades.py`
+- **Commands Executed**:
+  - `.\.venv\Scripts\python.exe scripts/train_router.py --config configs/router/default.yaml`
+  - `.\.venv\Scripts\ruff.exe check src tests scripts`
+  - `.\.venv\Scripts\pytest.exe -q`
+- **Tests Passed / Failed**: 43 passed, 0 failed (`ruff` 0 errors).
+- **Actual Experiment Results**: `xgboost_calibrated` on `val` (`900` rows): `brier_score=0.0113`, `ece=0.0084`, `auroc=0.9956`.
+- **Blockers**: Phase 6 vLLM GPU serving & quantization benchmarks require Linux + NVIDIA CUDA GPU (`vllm_ready=false`).
+- **Next Steps**: Phases 9–12 — Release engineering docs (`CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`), GPU verification CI workflow, and comprehensive architecture/experiment reports.

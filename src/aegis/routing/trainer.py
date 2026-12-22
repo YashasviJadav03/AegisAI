@@ -88,8 +88,19 @@ def _classification_metrics(y_true: np.ndarray, probs: np.ndarray) -> dict[str, 
     prec = round(float(precision_score(y_true, preds, zero_division=0)), 4)
     rec = round(float(recall_score(y_true, preds, zero_division=0)), 4)
     prob_true, prob_pred = calibration_curve(y_true, probs, n_bins=5, strategy="uniform")
+    # Expected Calibration Error (ECE) over 5 uniform bins
+    ece = 0.0
+    bin_edges = np.linspace(0.0, 1.0, 6)
+    for i in range(5):
+        upper = probs <= bin_edges[i + 1] if i == 4 else probs < bin_edges[i + 1]
+        mask = (probs >= bin_edges[i]) & upper
+        if np.any(mask):
+            ece += (np.sum(mask) / len(probs)) * abs(
+                float(np.mean(y_true[mask])) - float(np.mean(probs[mask]))
+            )
     return {
         "brier_score": brier,
+        "ece": round(float(ece), 4),
         "auroc": auroc,
         "precision": prec,
         "recall": rec,

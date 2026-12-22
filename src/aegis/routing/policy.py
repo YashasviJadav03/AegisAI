@@ -33,12 +33,36 @@ class CandidateModelSpec:
 
 @dataclass
 class RoutingPolicy:
-    """Online routing constraints from request policy."""
+    """Online routing constraints and utility mode from request policy."""
 
     quality_threshold: float = 0.85
     max_latency_ms: float = 5000.0
     max_cost_usd: float = 0.05
     max_fallbacks: int = 1
+    policy_mode: str = "balanced"  # quality_first | latency_first | cost_first | balanced
+
+
+_POLICY_WEIGHTS: dict[str, tuple[float, float, float]] = {
+    "quality_first": (0.80, 0.10, 0.10),
+    "latency_first": (0.25, 0.65, 0.10),
+    "cost_first": (0.25, 0.10, 0.65),
+    "balanced": (0.50, 0.25, 0.25),
+}
+
+
+def compute_routing_utility(
+    prob: float,
+    base_latency_ms: float,
+    est_cost_usd: float,
+    max_latency_ms: float,
+    max_cost_usd: float,
+    policy_mode: str = "balanced",
+) -> float:
+    """Compute normalized utility = w_q * prob - w_l * norm_lat - w_c * norm_cost."""
+    w_q, w_l, w_c = _POLICY_WEIGHTS.get(policy_mode, _POLICY_WEIGHTS["balanced"])
+    norm_lat = min(1.0, base_latency_ms / max(1.0, max_latency_ms))
+    norm_cost = min(1.0, est_cost_usd / max(1e-6, max_cost_usd)) if max_cost_usd > 0 else 0.0
+    return round(w_q * prob - w_l * norm_lat - w_c * norm_cost, 6)
 
 
 @dataclass
@@ -164,9 +188,18 @@ def route_and_execute(
 
     eligible = [item for item in scored if item[1] >= policy.quality_threshold]
     if eligible:
-        eligible.sort(key=lambda x: (x[2], -x[1]))
+        eligible.sort(
+            key=lambda x: -compute_routing_utility(
+                x[1],
+                x[0].base_latency_ms,
+                x[2],
+                policy.max_latency_ms,
+                policy.max_cost_usd,
+                policy.policy_mode,
+            )
+        )
         primary_spec, primary_prob, primary_est_cost = eligible[0]
-        route_reason = "cheapest_meeting_quality_threshold"
+        route_reason = f"utility_{policy.policy_mode}_eligible"
     else:
         scored.sort(key=lambda x: (-x[1], x[2]))
         primary_spec, primary_prob, primary_est_cost = scored[0]

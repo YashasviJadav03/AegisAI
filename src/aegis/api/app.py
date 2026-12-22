@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, status
+from fastapi.responses import StreamingResponse
 
 from aegis import __version__
 from aegis.api.schemas import (
@@ -148,6 +149,7 @@ def create_app(
             max_latency_ms=float(payload.policy.max_latency_ms),
             max_cost_usd=payload.policy.max_cost_usd,
             max_fallbacks=1,
+            policy_mode=payload.policy.policy_mode,
         )
 
         try:
@@ -211,6 +213,15 @@ def create_app(
             attempts=[a.model_dump() for a in attempts],
         )
 
+        prov = result.response.provenance if result.response is not None else None
+        exec_mode = (
+            prov.execution_mode if prov is not None else ("simulated" if is_mock else "real")
+        )
+        backend_name = (
+            prov.backend if prov is not None else ("mock" if is_mock else "rule_parser")
+        )
+        adapter_id = prov.adapter_id if prov is not None else None
+
         return ExtractResponse(
             request_id=req_id,
             status=out_status,
@@ -227,12 +238,34 @@ def create_app(
             cost_estimate=result.total_cost_usd,
             is_mock=is_mock,
             cache_hit=cache_hit,
+            execution_mode=exec_mode,
+            backend=backend_name,
+            adapter_id=adapter_id,
             routing_details={
                 "pre_inference_features": result.pre_inference_features,
                 "candidate_scores": result.candidate_scores,
                 "quality_threshold": payload.policy.quality_threshold,
+                "policy_mode": payload.policy.policy_mode,
             },
         )
+
+    @application.post("/v1/extract/stream")
+    async def extract_invoice_stream(
+        payload: ExtractRequest,
+        x_api_key: str | None = Header(default=None),
+    ) -> StreamingResponse:
+        resp = await extract_invoice(payload, x_api_key=x_api_key)
+
+        async def _event_stream():
+            routing_evt = {
+                "model": resp.model,
+                "route_reason": resp.route_reason,
+                "execution_mode": resp.execution_mode,
+            }
+            yield f"event: routing\ndata: {json.dumps(routing_evt)}\n\n"
+            yield f"event: result\ndata: {resp.model_dump_json()}\n\n"
+
+        return StreamingResponse(_event_stream(), media_type="text/event-stream")
 
     @application.post(
         "/v1/feedback",

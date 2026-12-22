@@ -15,6 +15,9 @@ class RoutingPolicy(BaseModel):
     quality_threshold: float = Field(default=0.85, ge=0.0, le=1.0)
     max_latency_ms: int = Field(default=5000, ge=50, le=120000)
     max_cost_usd: float = Field(default=0.05, ge=0.0)
+    policy_mode: str = Field(
+        default="balanced", pattern="^(quality_first|latency_first|cost_first|balanced)$"
+    )
 
 
 class ExtractRequest(BaseModel):
@@ -53,6 +56,9 @@ class ExtractResponse(BaseModel):
     cost_estimate: float
     is_mock: bool = True
     cache_hit: bool = False
+    execution_mode: str = "simulated"
+    backend: str = "mock"
+    adapter_id: str | None = None
     routing_details: dict[str, Any] | None = None
 
 
